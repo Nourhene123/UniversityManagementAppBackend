@@ -1,0 +1,13 @@
+package org.example.plateformuniversitairebackend.Repository;
+
+import org.example.plateformuniversitairebackend.Entity.Enseignant;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface EnseignantRepository extends JpaRepository<Enseignant,Long> {
+    List<Enseignant> findByDepartement(String departement);
+    List<Enseignant> findByRole(String role);
+
+    Enseignant findByEmail(String email);
+}
