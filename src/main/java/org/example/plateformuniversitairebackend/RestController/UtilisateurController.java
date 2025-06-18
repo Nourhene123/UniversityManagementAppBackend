@@ -1,20 +1,18 @@
 package org.example.plateformuniversitairebackend.RestController;
-
 import org.example.plateformuniversitairebackend.DTO.Login;
-import org.example.plateformuniversitairebackend.DTO.RegisterRequest;
-import org.example.plateformuniversitairebackend.Entity.Adminstrateur;
-import org.example.plateformuniversitairebackend.Entity.Enseignant;
-import org.example.plateformuniversitairebackend.Entity.Role;
-import org.example.plateformuniversitairebackend.Entity.Utilisateur;
+import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Security.JwtResponse;
 import org.example.plateformuniversitairebackend.Security.JwtUtil;
 import org.example.plateformuniversitairebackend.Services.UtilisateurService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,33 +27,13 @@ public class UtilisateurController {
     private AuthenticationManager authenticationManager;
 
     @PostMapping("/register")
-    public ResponseEntity<Utilisateur> createUtilisateur(@RequestBody RegisterRequest request) {
-        Utilisateur utilisateur;
+    public ResponseEntity<Utilisateur> createUtilisateur(@RequestBody Etudiant etudiant) {
+        etudiant.setRole(Role.Etudiant);
 
-        if (request.getRole() == Role.Enseignant) {
-            Enseignant enseignant = new Enseignant();
-            enseignant.setNom(request.getNom());
-            enseignant.setPrenom(request.getPrenom());
-            enseignant.setEmail(request.getEmail());
-            enseignant.setPassword(request.getPassword());
-            enseignant.setRole(Role.Enseignant);
-            enseignant.setDepartement(request.getDepartement());
-            utilisateur = enseignant;
-        } else if (request.getRole() == Role.Administrateur) {
-            Adminstrateur admin = new Adminstrateur();
-            admin.setNom(request.getNom());
-            admin.setPrenom(request.getPrenom());
-            admin.setEmail(request.getEmail());
-            admin.setPassword(request.getPassword());
-            admin.setRole(Role.Administrateur);
-            utilisateur = admin;
-        } else {
-            return ResponseEntity.badRequest().build();
-        }
-
-        Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(utilisateur);
-        return ResponseEntity.ok(savedUtilisateur);
+        Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(etudiant);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedUtilisateur);
     }
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Login loginRequest) {
         try {
@@ -76,6 +54,22 @@ public class UtilisateurController {
         }
     }
 
+    @PutMapping("/{id}/role")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Utilisateur> updateRole(@PathVariable Long id, @RequestParam String newRole) {
+        try {
+            Role role = Role.valueOf(newRole);
+            Utilisateur utilisateur = utilisateurService.findById(id);
+            if (utilisateur == null) {
+                return ResponseEntity.notFound().build();
+            }
+            utilisateur.setRole(role);
+            Utilisateur updated = utilisateurService.updateUtilisateur(utilisateur);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
 
     @GetMapping("/email/{email}")
     public ResponseEntity<Utilisateur> getUtilisateurByEmail(@PathVariable String email) {
@@ -85,7 +79,24 @@ public class UtilisateurController {
         }
         return ResponseEntity.ok(utilisateur);
     }
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Iterable<Utilisateur>> getAllUtilisateurs() {
+        Iterable<Utilisateur> utilisateurs = utilisateurService.findAll();
+        return ResponseEntity.ok(utilisateurs);
+    }
 
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Utilisateur> getConnectedUtilisateur() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName(); // Extracts email from JWT
+        Utilisateur utilisateur = utilisateurService.findByEmail(email);
+        if (utilisateur == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(utilisateur);
+    }
 
 }
 

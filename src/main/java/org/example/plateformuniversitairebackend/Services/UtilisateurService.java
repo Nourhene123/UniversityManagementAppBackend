@@ -1,18 +1,14 @@
 package org.example.plateformuniversitairebackend.Services;
-
-
-import org.example.plateformuniversitairebackend.Entity.Adminstrateur;
-import org.example.plateformuniversitairebackend.Entity.Enseignant;
-import org.example.plateformuniversitairebackend.Entity.Role;
-import org.example.plateformuniversitairebackend.Entity.Utilisateur;
+import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Repository.AdministrateurRepository;
 import org.example.plateformuniversitairebackend.Repository.EnseignantRepository;
+import org.example.plateformuniversitairebackend.Repository.EtudiantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import static org.example.plateformuniversitairebackend.Entity.Role.Administrateur;
+import java.util.ArrayList;
+import java.util.List;
 @Service
 public class UtilisateurService {
     @Lazy
@@ -21,6 +17,9 @@ public class UtilisateurService {
 
     @Autowired
     private EnseignantRepository enseignantRepository;
+    @Autowired
+    private EtudiantRepository etudiantRepository;
+
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -28,24 +27,14 @@ public class UtilisateurService {
     public Utilisateur createUtilisateur(Utilisateur utilisateur) {
         utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
 
-        if (utilisateur.getRole() == Role.Administrateur) {
-            Adminstrateur admin = new Adminstrateur();
-            admin.setNom(utilisateur.getNom());
-            admin.setPrenom(utilisateur.getPrenom());
-            admin.setEmail(utilisateur.getEmail());
-            admin.setPassword(utilisateur.getPassword());
-            admin.setRole(Role.Administrateur);
-            return administrateurRepository.save(admin);
-        } else if (utilisateur.getRole() == Role.Enseignant) {
-            Enseignant enseignant = new Enseignant();
-            enseignant.setNom(utilisateur.getNom());
-            enseignant.setPrenom(utilisateur.getPrenom());
-            enseignant.setEmail(utilisateur.getEmail());
-            enseignant.setPassword(utilisateur.getPassword());
-            enseignant.setRole(Role.Enseignant);
-            enseignant.setDepartement(((Enseignant) utilisateur).getDepartement());
-            return enseignantRepository.save(enseignant);
+        if (utilisateur instanceof Adminstrateur) {
+            return administrateurRepository.save((Adminstrateur) utilisateur);
+        } else if (utilisateur instanceof Enseignant) {
+            return enseignantRepository.save((Enseignant) utilisateur);
+        } else if (utilisateur instanceof Etudiant) {
+            return etudiantRepository.save((Etudiant) utilisateur);
         }
+
         throw new IllegalArgumentException("Unsupported role: " + utilisateur.getRole());
     }
 
@@ -57,9 +46,43 @@ public class UtilisateurService {
         }
 
         Enseignant enseignant = enseignantRepository.findByEmail(email);
-        if (enseignant != null) {
-            return enseignant;
+        return enseignant;
+    }
+    public Utilisateur findById(Long id) {
+        Utilisateur utilisateur = administrateurRepository.findById(id).orElse(null);
+        if (utilisateur != null) return utilisateur;
+
+        utilisateur = enseignantRepository.findById(id).orElse(null);
+        if (utilisateur != null) return utilisateur;
+
+        utilisateur = etudiantRepository.findById(id).orElse(null);
+        return utilisateur;
+    }
+
+
+    public Utilisateur updateUtilisateur(Utilisateur utilisateur) {
+        if (utilisateur.getPassword() != null && !utilisateur.getPassword().isEmpty()) {
+            utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
         }
-        return null;
+
+        if (utilisateur instanceof Adminstrateur) {
+            return administrateurRepository.save((Adminstrateur) utilisateur);
+        } else if (utilisateur instanceof Enseignant) {
+            return enseignantRepository.save((Enseignant) utilisateur);
+        } else if (utilisateur instanceof Etudiant) {
+            return etudiantRepository.save((Etudiant) utilisateur);
+        }
+
+        throw new IllegalArgumentException("Unsupported utilisateur type: " + utilisateur.getClass().getSimpleName());
+    }
+    public Iterable<Utilisateur> findAll() {
+        List<Utilisateur> allUsers = new ArrayList<>();
+        allUsers.addAll(administrateurRepository.findAll());
+        allUsers.addAll(enseignantRepository.findAll());
+        allUsers.addAll(etudiantRepository.findAll());
+        return allUsers;
     }
 }
+
+
+

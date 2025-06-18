@@ -7,8 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EtudiantRepository extends JpaRepository<Etudiant,Long> {
-    Optional<Etudiant> findByNumeroInscription(String numeroInscription)
-        ;
+    Optional<Etudiant> findByNumeroInscription(String numeroInscription);
     List<Etudiant> findByRole(String role);
    Etudiant findByEmail(String email);
 

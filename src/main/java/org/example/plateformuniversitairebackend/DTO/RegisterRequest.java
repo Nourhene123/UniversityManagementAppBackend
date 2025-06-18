@@ -9,6 +9,5 @@ public class RegisterRequest {
     private String prenom;
     private String email;
     private String password;
-    private Role role;
     private String departement;
 }
