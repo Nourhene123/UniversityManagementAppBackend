@@ -1,10 +1,6 @@
 package org.example.plateformuniversitairebackend.Entity;
-
 import jakarta.persistence.*;
 import lombok.Data;
-import org.example.plateformuniversitairebackend.Entity.Note;
-import org.example.plateformuniversitairebackend.Entity.Panier;
-
 import java.util.List;
 
 @Entity
@@ -15,16 +11,14 @@ public class Matiere {
     private Long id;
 
     private String nom;
-    private String code;
     private int volumeHoraire;
     private float coefficient;
-    private String semestre;
 
     @ManyToOne
     @JoinColumn(name = "panier_id")
     private Panier panier;
 
-    @OneToMany(mappedBy = "matiere")
+    @OneToMany(mappedBy = "matiere", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Note> notes;
 
     @ManyToOne

@@ -1,5 +1,4 @@
 package org.example.plateformuniversitairebackend.Entity;
-
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -10,16 +9,12 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String semestre;
-    private float coefficient;
-    private float examen;
-    private float devoir;
-    private float travauxPratiques;
-    private float moyenne;
+    private int Valeur;
+
+    @Enumerated(EnumType.STRING)
+    private TypeNote typeNote;
 
     @ManyToOne
     @JoinColumn(name = "matiere_id")
     private Matiere matiere;
-
-
 }

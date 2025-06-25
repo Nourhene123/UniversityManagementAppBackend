@@ -1,12 +1,11 @@
 package org.example.plateformuniversitairebackend.Entity;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.*;
 import lombok.Data;
-
 import java.util.List;
 
 @Entity
@@ -20,16 +19,12 @@ public class Panier {
     private float coefficientTotal;
     private String semestre;
 
-    @OneToMany(mappedBy = "panier")
+    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Matiere> matieres;
 
     @ManyToOne
-    @JoinColumn(name = "parcours_id")
-    private Parcour parcours;
+    @JoinColumn(name = "parcour_id")
+    private Parcour parcour;
 
-
-    @ManyToOne
-    @JoinColumn(name = "etudiant_id")
-    private Etudiant etudiant;
 
 }

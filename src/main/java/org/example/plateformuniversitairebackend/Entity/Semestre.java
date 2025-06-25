@@ -6,12 +6,13 @@ import lombok.Data;
 import java.util.List;
 @Data
 @Entity
-public class Année {
+public class Semestre {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String nom;
-    @OneToMany(mappedBy = "annee")
-    private List<Parcour> parcours;
+
+    @OneToMany(mappedBy = "semestre")
+    private List<Panier> paniers;
 }
