@@ -36,6 +36,7 @@ public class UtilisateurController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Login loginRequest) {
+        System.out.println("Attempting login for email: " + loginRequest.getEmail());
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -45,11 +46,13 @@ public class UtilisateurController {
             );
             Utilisateur utilisateur = utilisateurService.findByEmail(loginRequest.getEmail());
             if (utilisateur == null) {
+                System.out.println("User not found for email: " + loginRequest.getEmail());
                 return ResponseEntity.status(401).body("Invalid credentials");
             }
             String token = jwtUtil.generateToken(loginRequest.getEmail());
             return ResponseEntity.ok(new JwtResponse(token));
         } catch (AuthenticationException e) {
+            System.out.println("Authentication failed: " + e.getMessage());
             return ResponseEntity.status(401).body("Invalid credentials");
         }
     }
@@ -59,15 +62,21 @@ public class UtilisateurController {
     public ResponseEntity<Utilisateur> updateRole(@PathVariable Long id, @RequestParam String newRole) {
         try {
             Role role = Role.valueOf(newRole);
-            Utilisateur utilisateur = utilisateurService.findById(id);
-            if (utilisateur == null) {
-                return ResponseEntity.notFound().build();
-            }
-            utilisateur.setRole(role);
-            Utilisateur updated = utilisateurService.updateUtilisateur(utilisateur);
+            Utilisateur updated = utilisateurService.updateRole(id, role); // ✅ appel à la bonne méthode du service
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(null);
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PutMapping("/{id}/convert-to-admin")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Utilisateur> promoteToAdmin(@PathVariable Long id) {
+        try {
+            Utilisateur updated = utilisateurService.updateRole(id, Role.Administrateur); // ✅ code centralisé
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
         }
     }
 

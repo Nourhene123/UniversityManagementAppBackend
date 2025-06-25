@@ -1,5 +1,4 @@
 package org.example.plateformuniversitairebackend.Entity;
-
 import jakarta.persistence.*;
 import lombok.Data;
 

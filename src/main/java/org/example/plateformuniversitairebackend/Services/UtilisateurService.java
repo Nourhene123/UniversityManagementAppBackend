@@ -1,4 +1,5 @@
 package org.example.plateformuniversitairebackend.Services;
+import org.springframework.transaction.annotation.Transactional;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Repository.AdministrateurRepository;
 import org.example.plateformuniversitairebackend.Repository.EnseignantRepository;
@@ -7,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.List;
 @Service
@@ -39,15 +41,20 @@ public class UtilisateurService {
     }
 
     public Utilisateur findByEmail(String email) {
-
         Adminstrateur admin = administrateurRepository.findByEmail(email);
         if (admin != null) {
             return admin;
         }
 
         Enseignant enseignant = enseignantRepository.findByEmail(email);
-        return enseignant;
+        if (enseignant != null) {
+            return enseignant;
+        }
+
+        Etudiant etudiant = etudiantRepository.findByEmail(email);
+        return etudiant; //
     }
+
     public Utilisateur findById(Long id) {
         Utilisateur utilisateur = administrateurRepository.findById(id).orElse(null);
         if (utilisateur != null) return utilisateur;
@@ -60,21 +67,83 @@ public class UtilisateurService {
     }
 
 
-    public Utilisateur updateUtilisateur(Utilisateur utilisateur) {
-        if (utilisateur.getPassword() != null && !utilisateur.getPassword().isEmpty()) {
-            utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
+    @Transactional
+    public Utilisateur updateRole(Long id, Role newRole) {
+        Utilisateur existing = findById(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("Utilisateur non trouvé");
         }
 
-        if (utilisateur instanceof Adminstrateur) {
-            return administrateurRepository.save((Adminstrateur) utilisateur);
-        } else if (utilisateur instanceof Enseignant) {
-            return enseignantRepository.save((Enseignant) utilisateur);
-        } else if (utilisateur instanceof Etudiant) {
-            return etudiantRepository.save((Etudiant) utilisateur);
+        if (existing.getRole().equals(newRole)) {
+            return existing;
         }
 
-        throw new IllegalArgumentException("Unsupported utilisateur type: " + utilisateur.getClass().getSimpleName());
+        String nom = existing.getNom();
+        String prenom = existing.getPrenom();
+        String email = existing.getEmail();
+        String password = existing.getPassword();
+
+        // Etudiant-specific fields
+        String numeroInscription = null;
+        List<Parcour> parcoursList = null;
+
+        if (existing instanceof Etudiant etu) {
+            numeroInscription = etu.getNumeroInscription();
+            parcoursList = etu.getParcours();
+        }
+
+        // ⚠ Delete old record from its table before recreating
+        deleteExistingUtilisateur(existing);
+
+        // Create and save new user
+        return switch (newRole) {
+            case Etudiant -> {
+                Etudiant etu = new Etudiant();
+                etu.setNom(nom);
+                etu.setPrenom(prenom);
+                etu.setEmail(email);
+                etu.setPassword(password);
+                etu.setRole(Role.Etudiant);
+                etu.setNumeroInscription(numeroInscription);
+                etu.setParcours(parcoursList);
+                yield etudiantRepository.save(etu);
+            }
+            case Enseignant -> {
+                Enseignant ens = new Enseignant();
+                ens.setNom(nom);
+                ens.setPrenom(prenom);
+                ens.setEmail(email);
+                ens.setPassword(password);
+                ens.setRole(Role.Enseignant);
+                yield enseignantRepository.save(ens);
+            }
+            case Administrateur -> {
+                Adminstrateur admin = new Adminstrateur();
+                admin.setNom(nom);
+                admin.setPrenom(prenom);
+                admin.setEmail(email);
+                admin.setPassword(password);
+                admin.setRole(Role.Administrateur);
+                yield administrateurRepository.save(admin);
+            }
+        };
     }
+
+
+
+
+
+    private void deleteExistingUtilisateur(Utilisateur existing) {
+        if (existing instanceof Etudiant) {
+            etudiantRepository.deleteById(existing.getId());
+        } else if (existing instanceof Enseignant) {
+            enseignantRepository.deleteById(existing.getId());
+        } else if (existing instanceof Adminstrateur) {
+            administrateurRepository.deleteById(existing.getId());
+        }
+    }
+
+
     public Iterable<Utilisateur> findAll() {
         List<Utilisateur> allUsers = new ArrayList<>();
         allUsers.addAll(administrateurRepository.findAll());
@@ -82,6 +151,11 @@ public class UtilisateurService {
         allUsers.addAll(etudiantRepository.findAll());
         return allUsers;
     }
+
+    public void deleteUtilisateur(Long id) {
+        etudiantRepository.deleteById(id);
+    }
+
 }
 
 
