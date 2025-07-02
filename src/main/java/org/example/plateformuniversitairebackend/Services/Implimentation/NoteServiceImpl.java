@@ -1,7 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.NoteDTO;
+import org.example.plateformuniversitairebackend.DTO.NoteDto;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Note;
 import org.example.plateformuniversitairebackend.Mapper.NoteMapper;
@@ -23,21 +23,21 @@ public class NoteServiceImpl implements INoteService {
 
 
         @Override
-        public List<NoteDTO> getAllNotes() {
+        public List<NoteDto> getAllNotes() {
             return noteRepository.findAll().stream()
                     .map(noteMapper::toDTO)
                     .collect(Collectors.toList());
         }
 
         @Override
-        public NoteDTO getNoteById(Long id) {
+        public NoteDto getNoteById(Long id) {
             Note note = noteRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Note not found with id: " + id));
             return noteMapper.toDTO(note);
         }
 
         @Override
-        public NoteDTO saveNote(NoteDTO dto) {
+        public NoteDto saveNote(NoteDto dto) {
             Note note = noteMapper.toEntity(dto);
 
             if (dto.getMatiereId() != null) {

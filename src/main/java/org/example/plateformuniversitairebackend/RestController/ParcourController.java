@@ -1,6 +1,6 @@
 package org.example.plateformuniversitairebackend.RestController;
 
-import org.example.plateformuniversitairebackend.DTO.ParcourDTO;
+import org.example.plateformuniversitairebackend.DTO.ParcourDto;
 import org.example.plateformuniversitairebackend.Services.Interface.IParcourService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,18 +19,18 @@ public class ParcourController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ParcourDTO>> getAllParcours() {
+    public ResponseEntity<List<ParcourDto>> getAllParcours() {
         return ResponseEntity.ok(parcourService.getAllParcours());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ParcourDTO> getParcourById(@PathVariable Long id) {
+    public ResponseEntity<ParcourDto> getParcourById(@PathVariable Long id) {
         return ResponseEntity.ok(parcourService.getParcourById(id));
     }
 
     @PostMapping
-    public ResponseEntity<ParcourDTO> createParcour(@RequestBody ParcourDTO dto) {
-        ParcourDTO saved = parcourService.saveParcour(dto);
+    public ResponseEntity<ParcourDto> createParcour(@RequestBody ParcourDto dto) {
+        ParcourDto saved = parcourService.saveParcour(dto);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 

@@ -1,7 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.SemestreDTO;
+import org.example.plateformuniversitairebackend.DTO.SemestreDto;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Entity.Semestre;
 import org.example.plateformuniversitairebackend.Mapper.SemestreMapper;
@@ -22,21 +22,21 @@ public class SemestreServiceImpl implements ISemestreService {
 
 
     @Override
-    public List<SemestreDTO> getAllSemestres() {
+    public List<SemestreDto> getAllSemestres() {
         return semestreRepository.findAll().stream()
                 .map(semestreMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public SemestreDTO getSemestreById(Long id) {
+    public SemestreDto getSemestreById(Long id) {
         Semestre semestre = semestreRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Semestre not found with id: " + id));
         return semestreMapper.toDTO(semestre);
     }
 
     @Override
-    public SemestreDTO saveSemestre(SemestreDTO dto) {
+    public SemestreDto saveSemestre(SemestreDto dto) {
         Semestre semestre = semestreMapper.toEntity(dto);
 
         if (dto.getPanierIds() != null && !dto.getPanierIds().isEmpty()) {

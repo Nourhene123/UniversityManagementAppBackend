@@ -1,13 +1,13 @@
 package org.example.plateformuniversitairebackend.Mapper;
 
-import org.example.plateformuniversitairebackend.DTO.MatiereDTO;
+import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.springframework.stereotype.Component;
 @Component
 public class MatiereMapper {
 
-    public MatiereDTO toDTO(Matiere matiere) {
-        MatiereDTO dto = new MatiereDTO();
+    public MatiereDto toDTO(Matiere matiere) {
+        MatiereDto dto = new MatiereDto();
         dto.setId(matiere.getId());
         dto.setNom(matiere.getNom());
         dto.setVolumeHoraire(matiere.getVolumeHoraire());
@@ -25,7 +25,7 @@ public class MatiereMapper {
         return dto;
     }
 
-    public Matiere toEntity(MatiereDTO dto) {
+    public Matiere toEntity(MatiereDto dto) {
         Matiere matiere = new Matiere();
         matiere.setId(dto.getId());
         matiere.setNom(dto.getNom());

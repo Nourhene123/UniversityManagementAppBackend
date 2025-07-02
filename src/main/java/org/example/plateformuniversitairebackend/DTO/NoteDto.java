@@ -4,7 +4,7 @@ import lombok.Data;
 import org.example.plateformuniversitairebackend.Entity.TypeNote;
 
 @Data
-public class NoteDTO {
+public class NoteDto {
     private Long id;
     private int valeur;
     private TypeNote typeNote;

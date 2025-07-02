@@ -4,7 +4,7 @@ import lombok.Data;
 
 import java.util.List;
 @Data
-public class ParcourDTO {
+public class ParcourDto {
     private Long id;
     private String nom;
     private String annee;

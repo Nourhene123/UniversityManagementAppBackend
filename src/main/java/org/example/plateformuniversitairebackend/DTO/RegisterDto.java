@@ -1,10 +1,9 @@
 package org.example.plateformuniversitairebackend.DTO;
 
-import org.example.plateformuniversitairebackend.Entity.Role;
 import lombok.Data;
 
 @Data
-public class RegisterRequest {
+public class RegisterDto {
     private String nom;
     private String prenom;
     private String email;

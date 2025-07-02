@@ -4,12 +4,12 @@ import lombok.Data;
 
 import java.util.List;
 @Data
-public class MatiereDTO {
+public class MatiereDto {
         private Long id;
         private String nom;
         private int volumeHoraire;
         private float coefficient;
         private Long panierId;
         private Long enseignantId;
-        private List<NoteDTO> notes;
+        private List<NoteDto> notes;
 }

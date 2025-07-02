@@ -1,6 +1,6 @@
 package org.example.plateformuniversitairebackend.DTO;
 
-public class Login {
+public class LoginDto {
 
         private String email;
         private String password;

@@ -1,14 +1,14 @@
 package org.example.plateformuniversitairebackend.Mapper;
 
-import org.example.plateformuniversitairebackend.DTO.NoteDTO;
+import org.example.plateformuniversitairebackend.DTO.NoteDto;
 import org.example.plateformuniversitairebackend.Entity.Note;
 import org.springframework.stereotype.Component;
 
 @Component
 public class NoteMapper {
 
-    public NoteDTO toDTO(Note note) {
-        NoteDTO dto = new NoteDTO();
+    public NoteDto toDTO(Note note) {
+        NoteDto dto = new NoteDto();
         dto.setId(note.getId());
         dto.setValeur(note.getValeur());
         dto.setTypeNote(note.getTypeNote());
@@ -20,7 +20,7 @@ public class NoteMapper {
         return dto;
     }
 
-    public Note toEntity(NoteDTO dto) {
+    public Note toEntity(NoteDto dto) {
         Note note = new Note();
         note.setId(dto.getId());
         note.setValeur(dto.getValeur());

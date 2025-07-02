@@ -1,6 +1,6 @@
 package org.example.plateformuniversitairebackend.Mapper;
 
-import org.example.plateformuniversitairebackend.DTO.ParcourDTO;
+import org.example.plateformuniversitairebackend.DTO.ParcourDto;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
 import org.springframework.stereotype.Component;
 
@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
     @Component
     public class ParcourMapper {
 
-        public ParcourDTO toDTO(Parcour parcour) {
-            ParcourDTO dto = new ParcourDTO();
+        public ParcourDto toDTO(Parcour parcour) {
+            ParcourDto dto = new ParcourDto();
             dto.setId(parcour.getId());
             dto.setNom(parcour.getNom());
             dto.setAnnee(parcour.getAnnee());
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
             return dto;
         }
 
-        public Parcour toEntity(ParcourDTO dto) {
+        public Parcour toEntity(ParcourDto dto) {
             Parcour parcour = new Parcour();
             parcour.setId(dto.getId());
             parcour.setNom(dto.getNom());

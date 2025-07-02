@@ -1,7 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.ParcourDTO;
+import org.example.plateformuniversitairebackend.DTO.ParcourDto;
 import org.example.plateformuniversitairebackend.Entity.Etudiant;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
@@ -27,21 +27,21 @@ public class ParcourServiceImpl implements IParcourService {
 
 
     @Override
-    public List<ParcourDTO> getAllParcours() {
+    public List<ParcourDto> getAllParcours() {
         return parcourRepository.findAll().stream()
                 .map(parcourMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public ParcourDTO getParcourById(Long id) {
+    public ParcourDto getParcourById(Long id) {
         Parcour parcour = parcourRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + id));
         return parcourMapper.toDTO(parcour);
     }
 
     @Override
-    public ParcourDTO saveParcour(ParcourDTO dto) {
+    public ParcourDto saveParcour(ParcourDto dto) {
         Parcour parcour = parcourMapper.toEntity(dto);
 
         if (dto.getEtudiantId() != null) {

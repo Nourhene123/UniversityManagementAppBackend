@@ -1,7 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.PanierDTO;
+import org.example.plateformuniversitairebackend.DTO.PanierDto;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
@@ -27,21 +27,21 @@ public class PanierServiceImpl implements IPanierService {
 
 
     @Override
-    public List<PanierDTO> getAllPaniers() {
+    public List<PanierDto> getAllPaniers() {
         return panierRepository.findAll().stream()
                 .map(panierMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public PanierDTO getPanierById(Long id) {
+    public PanierDto getPanierById(Long id) {
         Panier panier = panierRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Panier not found with id: " + id));
         return panierMapper.toDTO(panier);
     }
 
     @Override
-    public PanierDTO savePanier(PanierDTO panierDTO) {
+    public PanierDto savePanier(PanierDto panierDTO) {
         Panier panier = panierMapper.toEntity(panierDTO);
 
         // Récupérer et assigner le Parcour

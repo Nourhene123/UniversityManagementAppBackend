@@ -1,13 +1,12 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
-import org.example.plateformuniversitairebackend.DTO.PanierDTO;
-import org.example.plateformuniversitairebackend.Entity.Panier;
+import org.example.plateformuniversitairebackend.DTO.PanierDto;
 
 import java.util.List;
 
 public interface IPanierService {
-    List<PanierDTO> getAllPaniers();
-    PanierDTO getPanierById(Long id);
-    PanierDTO savePanier(PanierDTO panierDTO);
+    List<PanierDto> getAllPaniers();
+    PanierDto getPanierById(Long id);
+    PanierDto savePanier(PanierDto panierDTO);
     void deletePanier(Long id);
 }

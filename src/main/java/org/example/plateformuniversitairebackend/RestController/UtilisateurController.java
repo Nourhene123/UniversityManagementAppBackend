@@ -1,5 +1,6 @@
 package org.example.plateformuniversitairebackend.RestController;
-import org.example.plateformuniversitairebackend.DTO.Login;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.example.plateformuniversitairebackend.DTO.LoginDto;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Security.JwtResponse;
 import org.example.plateformuniversitairebackend.Security.JwtUtil;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/utilisateurs")
+
+@SecurityRequirement(name = "bearerAuth")
 public class UtilisateurController {
 
     @Autowired
@@ -35,7 +38,7 @@ public class UtilisateurController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Login loginRequest) {
+    public ResponseEntity<?> login(@RequestBody LoginDto loginRequest) {
         System.out.println("Attempting login for email: " + loginRequest.getEmail());
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -64,6 +67,17 @@ public class UtilisateurController {
             Role role = Role.valueOf(newRole);
             Utilisateur updated = utilisateurService.updateRole(id, role); // ✅ appel à la bonne méthode du service
             return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+    @GetMapping("/count/by-role/{role}")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Long> getCountByRole(@PathVariable String role) {
+        try {
+            Role userRole = Role.valueOf(role);
+            Long count = utilisateurService.countByRole(userRole);
+            return ResponseEntity.ok(count);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -99,13 +113,14 @@ public class UtilisateurController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Utilisateur> getConnectedUtilisateur() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName(); // Extracts email from JWT
+        String email = auth.getName();
         Utilisateur utilisateur = utilisateurService.findByEmail(email);
         if (utilisateur == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         return ResponseEntity.ok(utilisateur);
     }
+
 
 }
 

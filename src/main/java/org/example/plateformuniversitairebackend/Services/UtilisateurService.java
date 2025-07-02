@@ -155,6 +155,23 @@ public class UtilisateurService {
     public void deleteUtilisateur(Long id) {
         etudiantRepository.deleteById(id);
     }
+    public Long countByRole(Role role) {
+        long count = 0;
+        switch (role) {
+            case Administrateur:
+                count = administrateurRepository.countByRole(Role.Administrateur);
+                break;
+            case Enseignant:
+                count = enseignantRepository.countByRole(Role.Enseignant);
+                break;
+            case Etudiant:
+                count = etudiantRepository.countByRole(Role.Etudiant);
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported role: " + role);
+        }
+        return count;
+    }
 
 }
 
