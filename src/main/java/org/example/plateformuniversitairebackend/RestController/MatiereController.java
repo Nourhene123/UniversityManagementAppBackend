@@ -1,5 +1,5 @@
 package org.example.plateformuniversitairebackend.RestController;
-import org.example.plateformuniversitairebackend.DTO.MatiereDTO;
+import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Services.Interface.IMatiereService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,18 +19,18 @@ public class MatiereController {
     }
 
     @GetMapping
-    public ResponseEntity<List<MatiereDTO>> getAllMatieres() {
+    public ResponseEntity<List<MatiereDto>> getAllMatieres() {
         return ResponseEntity.ok(matiereService.getAllMatieres());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MatiereDTO> getMatiereById(@PathVariable Long id) {
+    public ResponseEntity<MatiereDto> getMatiereById(@PathVariable Long id) {
         return ResponseEntity.ok(matiereService.getMatiereById(id));
     }
 
     @PostMapping
-    public ResponseEntity<MatiereDTO> createMatiere(@RequestBody MatiereDTO dto) {
-        MatiereDTO saved = matiereService.saveMatiere(dto);
+    public ResponseEntity<MatiereDto> createMatiere(@RequestBody MatiereDto dto) {
+        MatiereDto saved = matiereService.saveMatiere(dto);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 

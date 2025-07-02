@@ -1,9 +1,7 @@
 package org.example.plateformuniversitairebackend.RestController;
 
-import org.example.plateformuniversitairebackend.DTO.NoteDTO;
-import org.example.plateformuniversitairebackend.Entity.Note;
+import org.example.plateformuniversitairebackend.DTO.NoteDto;
 import org.example.plateformuniversitairebackend.Services.Interface.INoteService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,18 +20,18 @@ import java.util.List;
         }
 
         @GetMapping
-        public ResponseEntity<List<NoteDTO>> getAllNotes() {
+        public ResponseEntity<List<NoteDto>> getAllNotes() {
             return ResponseEntity.ok(noteService.getAllNotes());
         }
 
         @GetMapping("/{id}")
-        public ResponseEntity<NoteDTO> getNoteById(@PathVariable Long id) {
+        public ResponseEntity<NoteDto> getNoteById(@PathVariable Long id) {
             return ResponseEntity.ok(noteService.getNoteById(id));
         }
 
         @PostMapping
-        public ResponseEntity<NoteDTO> createNote(@RequestBody NoteDTO dto) {
-            NoteDTO saved = noteService.saveNote(dto);
+        public ResponseEntity<NoteDto> createNote(@RequestBody NoteDto dto) {
+            NoteDto saved = noteService.saveNote(dto);
             return new ResponseEntity<>(saved, HttpStatus.CREATED);
         }
 

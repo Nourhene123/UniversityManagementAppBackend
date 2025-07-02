@@ -1,6 +1,6 @@
 package org.example.plateformuniversitairebackend.RestController;
 
-import org.example.plateformuniversitairebackend.DTO.SemestreDTO;
+import org.example.plateformuniversitairebackend.DTO.SemestreDto;
 import org.example.plateformuniversitairebackend.Services.Interface.ISemestreService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,18 +20,18 @@ public class SemestreController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SemestreDTO>> getAllSemestres() {
+    public ResponseEntity<List<SemestreDto>> getAllSemestres() {
         return ResponseEntity.ok(semesterService.getAllSemestres());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SemestreDTO> getSemestreById(@PathVariable Long id) {
+    public ResponseEntity<SemestreDto> getSemestreById(@PathVariable Long id) {
         return ResponseEntity.ok(semesterService.getSemestreById(id));
     }
 
     @PostMapping
-    public ResponseEntity<SemestreDTO> createSemestre(@RequestBody SemestreDTO dto) {
-        SemestreDTO saved = semesterService.saveSemestre(dto);
+    public ResponseEntity<SemestreDto> createSemestre(@RequestBody SemestreDto dto) {
+        SemestreDto saved = semesterService.saveSemestre(dto);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 

@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class PanierDTO {
+public class PanierDto {
     private Long id;
     private String nom;
     private float coefficientTotal;

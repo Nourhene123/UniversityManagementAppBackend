@@ -1,7 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.MatiereDTO;
+import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Entity.Enseignant;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Panier;
@@ -26,21 +26,21 @@ public class MatiereServiceImpl implements IMatiereService {
 
 
     @Override
-    public List<MatiereDTO> getAllMatieres() {
+    public List<MatiereDto> getAllMatieres() {
         return matiereRepository.findAll().stream()
                 .map(matiereMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public MatiereDTO getMatiereById(Long id) {
+    public MatiereDto getMatiereById(Long id) {
         Matiere matiere = matiereRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Matiere not found with id: " + id));
         return matiereMapper.toDTO(matiere);
     }
 
     @Override
-    public MatiereDTO saveMatiere(MatiereDTO dto) {
+    public MatiereDto saveMatiere(MatiereDto dto) {
         Matiere matiere = matiereMapper.toEntity(dto);
 
         if (dto.getPanierId() != null) {

@@ -1,13 +1,13 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
-import org.example.plateformuniversitairebackend.DTO.MatiereDTO;
+import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 
 import java.util.List;
 
 
     public interface IMatiereService {
-        List<MatiereDTO> getAllMatieres();
-        MatiereDTO getMatiereById(Long id);
-        MatiereDTO saveMatiere(MatiereDTO dto);
+        List<MatiereDto> getAllMatieres();
+        MatiereDto getMatiereById(Long id);
+        MatiereDto saveMatiere(MatiereDto dto);
         void deleteMatiere(Long id);
     }
