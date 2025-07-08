@@ -1,12 +1,14 @@
 package org.example.plateformuniversitairebackend.RestController;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.example.plateformuniversitairebackend.DTO.LoginDto;
+import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Security.JwtResponse;
 import org.example.plateformuniversitairebackend.Security.JwtUtil;
 import org.example.plateformuniversitairebackend.Services.UtilisateurService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,6 +17,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/utilisateurs")
@@ -47,12 +52,8 @@ public class UtilisateurController {
                             loginRequest.getPassword()
                     )
             );
-            Utilisateur utilisateur = utilisateurService.findByEmail(loginRequest.getEmail());
-            if (utilisateur == null) {
-                System.out.println("User not found for email: " + loginRequest.getEmail());
-                return ResponseEntity.status(401).body("Invalid credentials");
-            }
-            String token = jwtUtil.generateToken(loginRequest.getEmail());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            String token = jwtUtil.generateToken(loginRequest.getEmail(), authentication.getAuthorities());
             return ResponseEntity.ok(new JwtResponse(token));
         } catch (AuthenticationException e) {
             System.out.println("Authentication failed: " + e.getMessage());
@@ -60,12 +61,13 @@ public class UtilisateurController {
         }
     }
 
+
     @PutMapping("/{id}/role")
     @PreAuthorize("hasRole('Administrateur')")
     public ResponseEntity<Utilisateur> updateRole(@PathVariable Long id, @RequestParam String newRole) {
         try {
             Role role = Role.valueOf(newRole);
-            Utilisateur updated = utilisateurService.updateRole(id, role); // ✅ appel à la bonne méthode du service
+            Utilisateur updated = utilisateurService.updateRole(id, role);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
@@ -87,7 +89,7 @@ public class UtilisateurController {
     @PreAuthorize("hasRole('Administrateur')")
     public ResponseEntity<Utilisateur> promoteToAdmin(@PathVariable Long id) {
         try {
-            Utilisateur updated = utilisateurService.updateRole(id, Role.Administrateur); // ✅ code centralisé
+            Utilisateur updated = utilisateurService.updateRole(id, Role.Administrateur);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
@@ -102,11 +104,11 @@ public class UtilisateurController {
         }
         return ResponseEntity.ok(utilisateur);
     }
-    @GetMapping("/all")
+    @GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole('Administrateur')")
-    public ResponseEntity<Iterable<Utilisateur>> getAllUtilisateurs() {
-        Iterable<Utilisateur> utilisateurs = utilisateurService.findAll();
-        return ResponseEntity.ok(utilisateurs);
+
+    public List<UtilisateurDto> getAllUtilisateurs() {
+        return utilisateurService.getAllUtilisateurs();
     }
 
     @GetMapping("/me")

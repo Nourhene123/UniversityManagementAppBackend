@@ -31,11 +31,11 @@ import java.util.stream.Collectors;
 
         public Parcour toEntity(ParcourDto dto) {
             Parcour parcour = new Parcour();
-            parcour.setId(dto.getId());
+            // Do not set id; let backend generate it
             parcour.setNom(dto.getNom());
             parcour.setAnnee(dto.getAnnee());
             parcour.setLibelle(dto.getLibelle());
-            // Etudiant et paniers gérés dans le service
+            // Etudiant and paniers handled in service
             return parcour;
         }
     }

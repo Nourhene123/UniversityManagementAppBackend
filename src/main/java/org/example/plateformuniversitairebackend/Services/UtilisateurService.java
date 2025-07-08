@@ -1,4 +1,5 @@
 package org.example.plateformuniversitairebackend.Services;
+import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Repository.AdministrateurRepository;
@@ -143,13 +144,54 @@ public class UtilisateurService {
         }
     }
 
+    public List<UtilisateurDto> getAllUtilisateurs() {
+        List<UtilisateurDto> utilisateurs = new ArrayList<>();
 
-    public Iterable<Utilisateur> findAll() {
-        List<Utilisateur> allUsers = new ArrayList<>();
-        allUsers.addAll(administrateurRepository.findAll());
-        allUsers.addAll(enseignantRepository.findAll());
-        allUsers.addAll(etudiantRepository.findAll());
-        return allUsers;
+        // Add Adminstrateurs
+        List<Adminstrateur> admins = administrateurRepository.findAll();
+        for (Adminstrateur admin : admins) {
+            utilisateurs.add(new UtilisateurDto(
+                    admin.getId(),
+                    admin.getPrenom(),
+                    admin.getNom(),
+                    admin.getEmail(),
+                    admin.getRole(),
+                    admin.getNom(),
+                    null, // numeroInscription not applicable
+                    null  // departement not applicable
+            ));
+        }
+
+        // Add Enseignants
+        List<Enseignant> enseignants = enseignantRepository.findAll();
+        for (Enseignant enseignant : enseignants) {
+            utilisateurs.add(new UtilisateurDto(
+                    enseignant.getId(),
+                    enseignant.getPrenom(),
+                    enseignant.getNom(),
+                    enseignant.getEmail(),
+                    enseignant.getRole(),
+                    enseignant.getNom(),
+                    null, // numeroInscription not applicable
+                    enseignant.getDepartement() // Assuming departement is a String field
+            ));
+        }
+
+        List<Etudiant> etudiants = etudiantRepository.findAll();
+        for (Etudiant etudiant : etudiants) {
+            utilisateurs.add(new UtilisateurDto(
+                    etudiant.getId(),
+                    etudiant.getPrenom(),
+                    etudiant.getNom(),
+                    etudiant.getEmail(),
+                    etudiant.getRole(),
+                    etudiant.getNom(),
+                    etudiant.getNumeroInscription(),
+                    null  // departement not applicable
+            ));
+        }
+
+        return utilisateurs;
     }
 
     public void deleteUtilisateur(Long id) {

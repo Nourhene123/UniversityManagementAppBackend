@@ -1,11 +1,15 @@
 package org.example.plateformuniversitairebackend.Entity;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
+
 import java.util.List;
 
 @Entity
 @Data
+
 public class Parcour {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,12 +20,17 @@ public class Parcour {
     private String libelle;
 
     @OneToMany(mappedBy = "parcour", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonBackReference
     private List<Panier> paniers;
 
     @ManyToOne
-    @JoinColumn(name = "etudiant_id", nullable = false)
+    @JoinColumn(name = "etudiant_id", nullable = true)
+    @JsonManagedReference
     private Etudiant etudiant;
-
+    @Override
+    public String toString() {
+        return "Parcour{id=" + id + ", nom='" + nom + "'}";
+    }
 
 
 }

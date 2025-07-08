@@ -1,4 +1,5 @@
 package org.example.plateformuniversitairebackend.Entity;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,11 +21,15 @@ public class Panier {
     private String semestre;
 
     @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonBackReference
     private List<Matiere> matieres;
 
     @ManyToOne
     @JoinColumn(name = "parcour_id")
     private Parcour parcour;
-
+    @Override
+    public String toString() {
+        return "Panier{id=" + id + "}";
+    }
 
 }
