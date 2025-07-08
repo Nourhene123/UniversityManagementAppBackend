@@ -32,7 +32,7 @@ public class PanierServiceImpl implements IPanierService {
                 .map(panierMapper::toDTO)
                 .collect(Collectors.toList());
     }
-
+ 
     @Override
     public PanierDto getPanierById(Long id) {
         Panier panier = panierRepository.findById(id)

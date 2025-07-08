@@ -47,9 +47,12 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api-docs/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/matieres/**", "/api/parcours/**", "/api/semestres/**").permitAll()
+                        .requestMatchers( "/api/matieres/**").permitAll()
+                        .requestMatchers("/api/semestres/**").hasRole("Administrateur")
+                        .requestMatchers("/api/parcours/**").hasRole("Administrateur")
                         .requestMatchers("/api/paniers/**").hasRole("Administrateur")
                         .requestMatchers("/api/notes/**").hasAnyRole("Etudiant", "Enseignant")
+                        .requestMatchers("/api/utilisateurs/all","/api/utilisateurs/count/by-role/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers(HttpMethod.PUT, "/api/utilisateurs/{id}/convert-to-admin").hasRole("Administrateur")
                         .requestMatchers(HttpMethod.GET, "/api/utilisateurs/me").authenticated()
                         .anyRequest().authenticated()
@@ -63,12 +66,14 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
+
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200", "http://localhost:8080"));
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("*"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "*"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

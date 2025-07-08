@@ -13,15 +13,9 @@ public class MatiereMapper {
         dto.setVolumeHoraire(matiere.getVolumeHoraire());
         dto.setCoefficient(matiere.getCoefficient());
 
-        if (matiere.getPanier() != null) {
-            dto.setPanierId(matiere.getPanier().getId());
-        }
+        dto.setPanierId(matiere.getPanier() != null ? matiere.getPanier().getId() : null);
+        dto.setEnseignantId(matiere.getEnseignant() != null ? matiere.getEnseignant().getId() : null);
 
-        if (matiere.getEnseignant() != null) {
-            dto.setEnseignantId(matiere.getEnseignant().getId());
-        }
-
-        dto.setNotes(null);
         return dto;
     }
 
@@ -31,6 +25,7 @@ public class MatiereMapper {
         matiere.setNom(dto.getNom());
         matiere.setVolumeHoraire(dto.getVolumeHoraire());
         matiere.setCoefficient(dto.getCoefficient());
+
         return matiere;
     }
 }

@@ -39,4 +39,10 @@ public class ParcourController {
         parcourService.deleteParcour(id);
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<ParcourDto> updateParcour(@PathVariable Long id, @RequestBody ParcourDto dto) {
+        ParcourDto updated = parcourService.updateParcour(id, dto);
+        return ResponseEntity.ok(updated);
+    }
+
 }
