@@ -1,6 +1,9 @@
 package org.example.plateformuniversitairebackend.RestController;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
 import org.example.plateformuniversitairebackend.DTO.LoginDto;
+import org.example.plateformuniversitairebackend.DTO.ParcourStatsDto;
+import org.example.plateformuniversitairebackend.DTO.RegisterDto;
 import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Security.JwtResponse;
@@ -35,11 +38,26 @@ public class UtilisateurController {
     private AuthenticationManager authenticationManager;
 
     @PostMapping("/register")
-    public ResponseEntity<Utilisateur> createUtilisateur(@RequestBody Etudiant etudiant) {
-        etudiant.setRole(Role.Etudiant);
-
-        Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(etudiant);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedUtilisateur);
+    public ResponseEntity<?> createUtilisateur(@Valid @RequestBody RegisterDto registerDto) {
+        try {
+            if (!registerDto.getRole().equals(Role.Etudiant.name())) {
+                return ResponseEntity.badRequest().body("Only Etudiant role is allowed for public registration");
+            }
+            Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(registerDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedUtilisateur);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    @PostMapping("/admin/register")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<?> createUtilisateurByAdmin(@Valid @RequestBody RegisterDto registerDto) {
+        try {
+            Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(registerDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedUtilisateur);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PostMapping("/login")
@@ -110,6 +128,12 @@ public class UtilisateurController {
     public List<UtilisateurDto> getAllUtilisateurs() {
         return utilisateurService.getAllUtilisateurs();
     }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Utilisateur> updateUtilisateur(@PathVariable Long id, @Valid @RequestBody UtilisateurDto utilisateurDto) {
+        Utilisateur updatedUtilisateur = utilisateurService.updateUtilisateur(id, utilisateurDto);
+        return ResponseEntity.ok(updatedUtilisateur);
+    }
 
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
@@ -121,6 +145,12 @@ public class UtilisateurController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         return ResponseEntity.ok(utilisateur);
+    }
+    @GetMapping("/count/by-parcour")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<List<ParcourStatsDto>> getStudentCountByParcour() {
+        List<ParcourStatsDto> stats = utilisateurService.getStudentCountByParcour();
+        return ResponseEntity.ok(stats);
     }
 
 

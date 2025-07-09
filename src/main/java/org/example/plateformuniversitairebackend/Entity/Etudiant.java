@@ -1,5 +1,5 @@
 package org.example.plateformuniversitairebackend.Entity;
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.ToString;
@@ -13,7 +13,7 @@ public class Etudiant extends Utilisateur {
     private String numeroInscription;
 
     @OneToMany(mappedBy = "etudiant")
-    @JsonBackReference
+    @JsonManagedReference("etudiant-parcours")
     private List<Parcour> parcours;
 
 }

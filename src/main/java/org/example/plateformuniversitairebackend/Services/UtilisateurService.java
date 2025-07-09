@@ -1,5 +1,8 @@
 package org.example.plateformuniversitairebackend.Services;
+import org.example.plateformuniversitairebackend.DTO.ParcourStatsDto;
+import org.example.plateformuniversitairebackend.DTO.RegisterDto;
 import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
+import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Repository.AdministrateurRepository;
@@ -22,13 +25,43 @@ public class UtilisateurService {
     private EnseignantRepository enseignantRepository;
     @Autowired
     private EtudiantRepository etudiantRepository;
+    @Autowired
+    private ParcourRepository parcourRepository;
 
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public Utilisateur createUtilisateur(Utilisateur utilisateur) {
-        utilisateur.setPassword(passwordEncoder.encode(utilisateur.getPassword()));
+    public Utilisateur createUtilisateur(RegisterDto registerDto) {
+        if (findByEmail(registerDto.getEmail()) != null) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        Role role = Role.valueOf(registerDto.getRole());
+        Utilisateur utilisateur;
+        switch (role) {
+            case Etudiant:
+                Etudiant etudiant = new Etudiant();
+                etudiant.setNumeroInscription(registerDto.getNumeroInscription());
+                utilisateur = etudiant;
+                break;
+            case Enseignant:
+                Enseignant enseignant = new Enseignant();
+                enseignant.setDepartement(registerDto.getDepartement());
+                utilisateur = enseignant;
+                break;
+            case Administrateur:
+                utilisateur = new Adminstrateur();
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported role: " + role);
+        }
+
+        utilisateur.setNom(registerDto.getNom());
+        utilisateur.setPrenom(registerDto.getPrenom());
+        utilisateur.setEmail(registerDto.getEmail());
+        utilisateur.setPassword(passwordEncoder.encode(registerDto.getPassword()));
+        utilisateur.setRole(role);
 
         if (utilisateur instanceof Adminstrateur) {
             return administrateurRepository.save((Adminstrateur) utilisateur);
@@ -38,9 +71,8 @@ public class UtilisateurService {
             return etudiantRepository.save((Etudiant) utilisateur);
         }
 
-        throw new IllegalArgumentException("Unsupported role: " + utilisateur.getRole());
+        throw new IllegalArgumentException("Unsupported role: " + role);
     }
-
     public Utilisateur findByEmail(String email) {
         Adminstrateur admin = administrateurRepository.findByEmail(email);
         if (admin != null) {
@@ -53,7 +85,7 @@ public class UtilisateurService {
         }
 
         Etudiant etudiant = etudiantRepository.findByEmail(email);
-        return etudiant; //
+        return etudiant;
     }
 
     public Utilisateur findById(Long id) {
@@ -83,8 +115,6 @@ public class UtilisateurService {
         String prenom = existing.getPrenom();
         String email = existing.getEmail();
         String password = existing.getPassword();
-
-        // Etudiant-specific fields
         String numeroInscription = null;
         List<Parcour> parcoursList = null;
 
@@ -93,10 +123,8 @@ public class UtilisateurService {
             parcoursList = etu.getParcours();
         }
 
-        // ⚠ Delete old record from its table before recreating
         deleteExistingUtilisateur(existing);
 
-        // Create and save new user
         return switch (newRole) {
             case Etudiant -> {
                 Etudiant etu = new Etudiant();
@@ -130,6 +158,33 @@ public class UtilisateurService {
         };
     }
 
+    @Transactional
+    public Utilisateur updateUtilisateur(Long id, UtilisateurDto utilisateurDto) {
+        Utilisateur existing = findById(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("Utilisateur non trouvé");
+        }
+
+        existing.setNom(utilisateurDto.getNom());
+        existing.setPrenom(utilisateurDto.getPrenom());
+        existing.setEmail(utilisateurDto.getEmail());
+
+        if (utilisateurDto.getPassword() != null && !utilisateurDto.getPassword().isEmpty()) {
+            existing.setPassword(passwordEncoder.encode(utilisateurDto.getPassword()));
+        }
+
+        if (existing instanceof Etudiant etudiant && utilisateurDto.getNumeroInscription() != null) {
+            etudiant.setNumeroInscription(utilisateurDto.getNumeroInscription());
+            return etudiantRepository.save(etudiant);
+        } else if (existing instanceof Enseignant enseignant && utilisateurDto.getDepartement() != null) {
+            enseignant.setDepartement(utilisateurDto.getDepartement());
+            return enseignantRepository.save(enseignant);
+        } else if (existing instanceof Adminstrateur) {
+            return administrateurRepository.save((Adminstrateur) existing);
+        }
+
+        throw new IllegalArgumentException("Unsupported role: " + existing.getRole());
+    }
 
 
 
@@ -155,6 +210,7 @@ public class UtilisateurService {
                     admin.getPrenom(),
                     admin.getNom(),
                     admin.getEmail(),
+                    admin.getPassword(),
                     admin.getRole(),
                     admin.getNom(),
                     null, // numeroInscription not applicable
@@ -170,10 +226,11 @@ public class UtilisateurService {
                     enseignant.getPrenom(),
                     enseignant.getNom(),
                     enseignant.getEmail(),
+                    enseignant.getPassword(),
                     enseignant.getRole(),
                     enseignant.getNom(),
                     null, // numeroInscription not applicable
-                    enseignant.getDepartement() // Assuming departement is a String field
+                    enseignant.getDepartement()
             ));
         }
 
@@ -184,6 +241,7 @@ public class UtilisateurService {
                     etudiant.getPrenom(),
                     etudiant.getNom(),
                     etudiant.getEmail(),
+                    etudiant.getPassword(),
                     etudiant.getRole(),
                     etudiant.getNom(),
                     etudiant.getNumeroInscription(),
@@ -192,6 +250,17 @@ public class UtilisateurService {
         }
 
         return utilisateurs;
+    }
+    public List<ParcourStatsDto> getStudentCountByParcour() {
+        List<Parcour> parcours = parcourRepository.findAll(); // Use instance
+        List<ParcourStatsDto> stats = new ArrayList<>();
+
+        for (Parcour parcour : parcours) {
+            Long count = etudiantRepository.countByParcoursContaining(parcour);
+            stats.add(new ParcourStatsDto(parcour.getNom(), count));
+        }
+
+        return stats;
     }
 
     public void deleteUtilisateur(Long id) {

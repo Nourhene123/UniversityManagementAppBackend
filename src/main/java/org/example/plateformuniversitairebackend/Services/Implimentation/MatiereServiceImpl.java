@@ -1,16 +1,20 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Entity.Enseignant;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
+import org.example.plateformuniversitairebackend.Entity.Note;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Mapper.MatiereMapper;
 import org.example.plateformuniversitairebackend.Repository.EnseignantRepository;
 import org.example.plateformuniversitairebackend.Repository.MatiereRepository;
 import org.example.plateformuniversitairebackend.Repository.PanierRepository;
 import org.example.plateformuniversitairebackend.Services.Interface.IMatiereService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -65,5 +69,34 @@ public class MatiereServiceImpl implements IMatiereService {
             throw new RuntimeException("Matiere not found with id: " + id);
         }
         matiereRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public MatiereDto updateMatiere(Long id, MatiereDto dto) {
+        Matiere matiere = matiereRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Matiere not found with id: " + id));
+
+        // Validate input
+        if (dto.getPanierId() == null || dto.getEnseignantId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "panierId and enseignantId cannot be null");
+        }
+
+        matiere.setNom(dto.getNom());
+        matiere.setVolumeHoraire(dto.getVolumeHoraire());
+        matiere.setCoefficient(dto.getCoefficient());
+
+
+        Panier panier = panierRepository.findById(dto.getPanierId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Panier not found with id: " + dto.getPanierId()));
+        matiere.setPanier(panier);
+
+        Enseignant enseignant = enseignantRepository.findById(dto.getEnseignantId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Enseignant not found with id: " + dto.getEnseignantId()));
+        matiere.setEnseignant(enseignant);
+
+
+        Matiere updated = matiereRepository.save(matiere);
+        return matiereMapper.toDTO(updated);
     }
 }

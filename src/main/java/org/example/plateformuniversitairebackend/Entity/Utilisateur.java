@@ -14,6 +14,7 @@ public class Utilisateur {
     @Column(name = "username")
     private String nom;
     private String prenom;
+    @Column(unique = true)
     private String email;
     private String password;
 

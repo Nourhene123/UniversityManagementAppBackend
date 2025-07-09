@@ -3,6 +3,7 @@ import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Services.Interface.IMatiereService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -38,5 +39,11 @@ public class MatiereController {
     public ResponseEntity<Void> deleteMatiere(@PathVariable Long id) {
         matiereService.deleteMatiere(id);
         return ResponseEntity.noContent().build();
+    }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<MatiereDto> updateMatiere(@PathVariable Long id, @RequestBody MatiereDto matiereDto) {
+        MatiereDto updatedMatiere = matiereService.updateMatiere(id, matiereDto);
+        return ResponseEntity.ok(updatedMatiere);
     }
 }

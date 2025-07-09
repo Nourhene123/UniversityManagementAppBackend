@@ -1,6 +1,7 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
+import org.example.plateformuniversitairebackend.DTO.PanierDto;
 
 import java.util.List;
 
@@ -10,4 +11,5 @@ import java.util.List;
         MatiereDto getMatiereById(Long id);
         MatiereDto saveMatiere(MatiereDto dto);
         void deleteMatiere(Long id);
+        MatiereDto updateMatiere(Long id, MatiereDto Dto);
     }

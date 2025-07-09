@@ -18,7 +18,9 @@ public class Panier {
 
     private String nom;
     private float coefficientTotal;
-    private String semestre;
+    @ManyToOne
+    @JoinColumn(name = "semestre_id")
+    private Semestre semestre;
 
     @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonBackReference
