@@ -10,6 +10,7 @@ public class UtilisateurDto {
     private String prenom;
     private String nom;
     private String email;
+    private String password;
     private Enum Role;
     private String username;
     private String numeroInscription;

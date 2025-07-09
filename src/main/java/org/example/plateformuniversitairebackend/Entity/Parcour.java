@@ -24,8 +24,8 @@ public class Parcour {
     private List<Panier> paniers;
 
     @ManyToOne
-    @JoinColumn(name = "etudiant_id", nullable = true)
-    @JsonManagedReference
+    @JoinColumn(name = "etudiant_id", nullable = false)
+    @JsonBackReference("etudiant-parcours")
     private Etudiant etudiant;
     @Override
     public String toString() {

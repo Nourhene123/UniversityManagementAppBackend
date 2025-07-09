@@ -12,6 +12,7 @@ import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
 import org.example.plateformuniversitairebackend.Services.Interface.IParcourService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,19 +44,16 @@ public class ParcourServiceImpl implements IParcourService {
     @Override
     public ParcourDto saveParcour(ParcourDto dto) {
         Parcour parcour = parcourMapper.toEntity(dto);
-        // Ensure id is null for new entities to allow database generation
         parcour.setId(null);
 
-        // Handle optional etudiantId
         if (dto.getEtudiantId() != null) {
             Etudiant etudiant = etudiantRepository.findById(dto.getEtudiantId())
                     .orElseThrow(() -> new RuntimeException("Etudiant not found with id: " + dto.getEtudiantId()));
             parcour.setEtudiant(etudiant);
         } else {
-            parcour.setEtudiant(null); // Allow null Etudiant
+            parcour.setEtudiant(null);
         }
 
-        // Handle paniers
         if (dto.getPanierIds() != null && !dto.getPanierIds().isEmpty()) {
             List<Panier> paniers = panierRepository.findAllById(dto.getPanierIds());
             if (paniers.size() != dto.getPanierIds().size()) {
@@ -82,35 +80,31 @@ public class ParcourServiceImpl implements IParcourService {
         Parcour existingParcour = parcourRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + id));
 
-        // Update fields
         existingParcour.setNom(dto.getNom());
         existingParcour.setAnnee(dto.getAnnee());
         existingParcour.setLibelle(dto.getLibelle());
 
-        // Update Etudiant (optional)
-        if (dto.getEtudiantId() != null) {
-            Etudiant etudiant = etudiantRepository.findById(dto.getEtudiantId())
-                    .orElseThrow(() -> new RuntimeException("Etudiant not found with id: " + dto.getEtudiantId()));
-            existingParcour.setEtudiant(etudiant);
-        } else {
-            existingParcour.setEtudiant(null);
-        }
-
-        // Update Paniers
         if (dto.getPanierIds() != null && !dto.getPanierIds().isEmpty()) {
             List<Panier> newPaniers = panierRepository.findAllById(dto.getPanierIds());
             if (newPaniers.size() != dto.getPanierIds().size()) {
                 throw new RuntimeException("One or more Paniers not found");
             }
-            // Clear existing Paniers to avoid orphaned relationships
-            if (existingParcour.getPaniers() != null) {
-                existingParcour.getPaniers().forEach(panier -> panier.setParcour(null));
-                existingParcour.getPaniers().clear();
+
+            if (existingParcour.getPaniers() == null) {
+                existingParcour.setPaniers(new ArrayList<>());
+            } else {
+
+                existingParcour.getPaniers().removeIf(panier -> !dto.getPanierIds().contains(panier.getId()));
             }
-            existingParcour.setPaniers(newPaniers);
-            newPaniers.forEach(panier -> panier.setParcour(existingParcour));
+
+            for (Panier newPanier : newPaniers) {
+                if (!existingParcour.getPaniers().contains(newPanier)) {
+                    existingParcour.getPaniers().add(newPanier);
+                    newPanier.setParcour(existingParcour);
+                }
+            }
         } else {
-            // Clear Paniers if none provided
+
             if (existingParcour.getPaniers() != null) {
                 existingParcour.getPaniers().forEach(panier -> panier.setParcour(null));
                 existingParcour.getPaniers().clear();

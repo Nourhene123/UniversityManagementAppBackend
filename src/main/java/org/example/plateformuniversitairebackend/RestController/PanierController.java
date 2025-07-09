@@ -2,9 +2,13 @@ package org.example.plateformuniversitairebackend.RestController;
 
 import lombok.RequiredArgsConstructor;
 import org.example.plateformuniversitairebackend.DTO.PanierDto;
+import org.example.plateformuniversitairebackend.Entity.Panier;
+import org.example.plateformuniversitairebackend.Entity.Semestre;
+import org.example.plateformuniversitairebackend.Repository.SemestreRepository;
 import org.example.plateformuniversitairebackend.Services.Implimentation.PanierServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -17,6 +21,8 @@ public class PanierController {
 
 
     private  final PanierServiceImpl panierService;
+
+    private final SemestreRepository semestreRepository;
 
     @GetMapping
     public ResponseEntity<List<PanierDto>> getAllPaniers() {
@@ -40,5 +46,17 @@ public class PanierController {
     public ResponseEntity<Void> deletePanier(@PathVariable Long id) {
         panierService.deletePanier(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<PanierDto> updatePanier(@PathVariable Long id, @RequestBody PanierDto panierDTO) {
+        PanierDto updatedPanier = panierService.updatePanier(id, panierDTO);
+        return ResponseEntity.ok(updatedPanier);
+    }
+    @GetMapping("/semestre")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<List<Panier>> getPaniersBySemestre(@RequestParam("semestreId") Long semestreId) {
+        List<Panier> paniers = panierService.getPaniersBySemestre(semestreId);
+        return ResponseEntity.ok(paniers);
     }
 }
