@@ -1,10 +1,7 @@
 package org.example.plateformuniversitairebackend.RestController;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
-import org.example.plateformuniversitairebackend.DTO.LoginDto;
-import org.example.plateformuniversitairebackend.DTO.ParcourStatsDto;
-import org.example.plateformuniversitairebackend.DTO.RegisterDto;
-import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
+import org.example.plateformuniversitairebackend.DTO.*;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Security.JwtResponse;
 import org.example.plateformuniversitairebackend.Security.JwtUtil;
@@ -64,6 +61,7 @@ public class UtilisateurController {
     public ResponseEntity<?> login(@RequestBody LoginDto loginRequest) {
         System.out.println("Attempting login for email: " + loginRequest.getEmail());
         try {
+            // Authenticate user
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             loginRequest.getEmail(),
@@ -71,8 +69,30 @@ public class UtilisateurController {
                     )
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            String token = jwtUtil.generateToken(loginRequest.getEmail(), authentication.getAuthorities());
-            return ResponseEntity.ok(new JwtResponse(token));
+
+            // Fetch user details
+            Utilisateur utilisateur = utilisateurService.findByEmail(loginRequest.getEmail());
+            if (utilisateur == null) {
+                return ResponseEntity.status(401).body("User not found");
+            }
+
+            // Generate JWT token
+            String role = utilisateur.getRole().toString(); // e.g., "Administrateur"
+            String token = jwtUtil.generateToken(
+                    loginRequest.getEmail(),
+                    authentication.getAuthorities(),
+                    loginRequest.isStaySignedIn() ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000 // 7 days or 1 day
+            );
+
+            // Create response
+            UserResponse response = new UserResponse(
+                    utilisateur.getId().toString(),
+                    utilisateur.getEmail(),
+                    role,
+                    token
+            );
+
+            return ResponseEntity.ok(response);
         } catch (AuthenticationException e) {
             System.out.println("Authentication failed: " + e.getMessage());
             return ResponseEntity.status(401).body("Invalid credentials");
@@ -137,14 +157,18 @@ public class UtilisateurController {
 
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Utilisateur> getConnectedUtilisateur() {
+    public ResponseEntity<UserResponse> getConnectedUtilisateur() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
         Utilisateur utilisateur = utilisateurService.findByEmail(email);
         if (utilisateur == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(utilisateur);
+        UserResponse userResponse = new UserResponse();
+        userResponse.setId(utilisateur.getId().toString());
+        userResponse.setEmail(utilisateur.getEmail());
+        userResponse.setRole(utilisateur.getRole().toString());
+        return ResponseEntity.ok(userResponse);
     }
     @GetMapping("/count/by-parcour")
     @PreAuthorize("hasRole('Administrateur')")

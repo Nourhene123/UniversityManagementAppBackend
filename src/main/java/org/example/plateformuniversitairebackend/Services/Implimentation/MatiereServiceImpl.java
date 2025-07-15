@@ -3,10 +3,7 @@ package org.example.plateformuniversitairebackend.Services.Implimentation;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
-import org.example.plateformuniversitairebackend.Entity.Enseignant;
-import org.example.plateformuniversitairebackend.Entity.Matiere;
-import org.example.plateformuniversitairebackend.Entity.Note;
-import org.example.plateformuniversitairebackend.Entity.Panier;
+import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Mapper.MatiereMapper;
 import org.example.plateformuniversitairebackend.Repository.EnseignantRepository;
 import org.example.plateformuniversitairebackend.Repository.MatiereRepository;
@@ -99,4 +96,28 @@ public class MatiereServiceImpl implements IMatiereService {
         Matiere updated = matiereRepository.save(matiere);
         return matiereMapper.toDTO(updated);
     }
+    @Override
+    public List<Matiere> getMatieresForEnseignant(String enseignantEmail) {
+        Enseignant enseignant = enseignantRepository.findByEmail(enseignantEmail);
+        if (enseignant == null) {
+            throw new RuntimeException("Enseignant not found with email: " + enseignantEmail);
+        }
+        return matiereRepository.findByEnseignant(enseignant);
+    }
+
+    @Override
+    public List<Parcour> getParcoursForEnseignant(String enseignantEmail) {
+        Enseignant enseignant = enseignantRepository.findByEmail(enseignantEmail);
+        if (enseignant == null) {
+            throw new RuntimeException("Enseignant not found with email: " );
+        }
+
+        return matiereRepository.findByEnseignant(enseignant).stream()
+                .map(m -> m.getPanier().getParcour())
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+
+
 }

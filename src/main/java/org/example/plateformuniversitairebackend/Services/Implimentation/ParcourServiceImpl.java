@@ -1,12 +1,20 @@
 package org.example.plateformuniversitairebackend.Services.Implimentation;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.DTO.ParcourDto;
 import org.example.plateformuniversitairebackend.Entity.Etudiant;
+import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
+import org.example.plateformuniversitairebackend.Mapper.EtudiantMapper;
 import org.example.plateformuniversitairebackend.Mapper.ParcourMapper;
 import org.example.plateformuniversitairebackend.Repository.EtudiantRepository;
+import org.example.plateformuniversitairebackend.Repository.MatiereRepository;
 import org.example.plateformuniversitairebackend.Repository.PanierRepository;
 import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
 import org.example.plateformuniversitairebackend.Services.Interface.IParcourService;
@@ -23,7 +31,12 @@ public class ParcourServiceImpl implements IParcourService {
     private final ParcourRepository parcourRepository;
     private final PanierRepository panierRepository;
     private final EtudiantRepository etudiantRepository;
+
+    private final MatiereRepository matiereRepository;
     private final ParcourMapper parcourMapper;
+    private final EtudiantMapper etudiantMapper;
+    @PersistenceContext
+    private EntityManager entityManager;
 
 
 
@@ -42,22 +55,15 @@ public class ParcourServiceImpl implements IParcourService {
     }
 
     @Override
+    @Transactional
     public ParcourDto saveParcour(ParcourDto dto) {
         Parcour parcour = parcourMapper.toEntity(dto);
         parcour.setId(null);
 
-        if (dto.getEtudiantId() != null) {
-            Etudiant etudiant = etudiantRepository.findById(dto.getEtudiantId())
-                    .orElseThrow(() -> new RuntimeException("Etudiant not found with id: " + dto.getEtudiantId()));
-            parcour.setEtudiant(etudiant);
-        } else {
-            parcour.setEtudiant(null);
-        }
-
         if (dto.getPanierIds() != null && !dto.getPanierIds().isEmpty()) {
             List<Panier> paniers = panierRepository.findAllById(dto.getPanierIds());
             if (paniers.size() != dto.getPanierIds().size()) {
-                throw new RuntimeException("One or more Paniers not found");
+                throw new RuntimeException("Un ou plusieurs paniers sont introuvables");
             }
             parcour.setPaniers(paniers);
             paniers.forEach(panier -> panier.setParcour(parcour));
@@ -65,9 +71,23 @@ public class ParcourServiceImpl implements IParcourService {
             parcour.setPaniers(null);
         }
 
-        Parcour saved = parcourRepository.save(parcour);
-        return parcourMapper.toDTO(saved);
+
+        Parcour savedParcour = parcourRepository.save(parcour);
+
+        if (dto.getEtudiantIds() != null && !dto.getEtudiantIds().isEmpty()) {
+            List<Etudiant> etudiants = etudiantRepository.findAllById(dto.getEtudiantIds());
+            if (etudiants.size() != dto.getEtudiantIds().size()) {
+                throw new RuntimeException("Un ou plusieurs étudiants sont introuvables");
+            }
+            for (Etudiant etu : etudiants) {
+                etu.setParcour(savedParcour);
+            }
+            etudiantRepository.saveAll(etudiants);
+        }
+
+        return parcourMapper.toDTO(savedParcour);
     }
+
     @Override
     public void deleteParcour(Long id) {
         if (!parcourRepository.existsById(id)) {
@@ -114,4 +134,62 @@ public class ParcourServiceImpl implements IParcourService {
         Parcour updated = parcourRepository.save(existingParcour);
         return parcourMapper.toDTO(updated);
     }
+    @Override
+    @Transactional
+    public List<Etudiant> assignManyEtudiantsToParcour(List<Long> etudiantIds, Long parcourId) {
+        Parcour parcour = parcourRepository.findById(parcourId)
+                .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + parcourId));
+        System.out.println("Found Parcour: " + parcour.getId() + ", " + parcour.getNom());
+
+        List<Etudiant> etudiants = etudiantRepository.findAllById(etudiantIds);
+        System.out.println("Found Etudiants: " + etudiants.size() + " students for IDs: " + etudiantIds);
+
+        if (etudiants.isEmpty()) {
+            throw new RuntimeException("No students found for the provided IDs: " + etudiantIds);
+        }
+
+        try {
+            // Execute custom JPQL query to update parcour_id
+            System.out.println("Executing JPQL query to assign Parcour ID: " + parcourId + " to Etudiant IDs: " + etudiantIds);
+            etudiantRepository.assignParcourToEtudiants(etudiantIds, parcour);
+            entityManager.flush();
+            System.out.println("Successfully executed JPQL update for " + etudiantIds.size() + " etudiants for Parcour: " + parcourId);
+
+            // Verify update
+            List<Etudiant> updatedEtudiants = etudiantRepository.findAllById(etudiantIds);
+            for (Etudiant updatedEtudiant : updatedEtudiants) {
+                System.out.println("Verified Etudiant: " + updatedEtudiant.getId() + ", prenom: " + updatedEtudiant.getPrenom() + ", new parcour_id: " + (updatedEtudiant.getParcour() != null ? updatedEtudiant.getParcour().getId() : null));
+            }
+            return updatedEtudiants;
+        } catch (Exception e) {
+            System.err.println("Error updating etudiants: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Failed to update etudiants: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<EtudiantDto> getEtudiantsByParcourId(Long id) {
+        Parcour parcour = parcourRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + id));
+
+        List<Etudiant> etudiants = etudiantRepository.findByParcour(parcour);
+
+        return etudiants.stream()
+                .map(etudiant -> etudiantMapper.toDTO(etudiant))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ParcourDto> getParcoursByMatiereId(Long matiereId) {
+        matiereRepository.findById(matiereId)
+                .orElseThrow(() -> new RuntimeException("Matiere not found: " + matiereId));
+        List<Panier> paniers = panierRepository.findByMatiereId(matiereId);
+        return paniers.stream()
+                .map(panier -> panier.getParcour())
+                .filter(parcour -> parcour != null)
+                .map(parcourMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
 }

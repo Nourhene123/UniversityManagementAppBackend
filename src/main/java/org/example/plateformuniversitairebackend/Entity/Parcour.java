@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.ToString;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -23,10 +24,10 @@ public class Parcour {
     @JsonBackReference
     private List<Panier> paniers;
 
-    @ManyToOne
-    @JoinColumn(name = "etudiant_id", nullable = false)
-    @JsonBackReference("etudiant-parcours")
-    private Etudiant etudiant;
+    @OneToMany(mappedBy = "parcour")
+    @JsonManagedReference
+    private List<Etudiant> etudiants = new ArrayList<>();
+
     @Override
     public String toString() {
         return "Parcour{id=" + id + ", nom='" + nom + "'}";

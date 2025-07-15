@@ -9,4 +9,6 @@ public class NoteDto {
     private int valeur;
     private TypeNote typeNote;
     private Long matiereId;
+    private Long semestreId;
+    private Long etudiantId;
 }

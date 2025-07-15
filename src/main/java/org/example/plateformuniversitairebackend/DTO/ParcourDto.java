@@ -9,6 +9,6 @@ public class ParcourDto {
     private String nom;
     private String annee;
     private String libelle;
-    private Long etudiantId;
+    private List<Long> etudiantIds;
     private List<Long> panierIds;
 }

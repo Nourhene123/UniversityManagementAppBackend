@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class UtilisateurService {
     @Lazy
@@ -74,18 +76,24 @@ public class UtilisateurService {
         throw new IllegalArgumentException("Unsupported role: " + role);
     }
     public Utilisateur findByEmail(String email) {
+        System.out.println("Searching for user with email: " + email);
         Adminstrateur admin = administrateurRepository.findByEmail(email);
         if (admin != null) {
+            System.out.println("Found Adminstrateur: id=" + admin.getId() + ", email=" + admin.getEmail() + ", role=" + admin.getRole());
             return admin;
         }
-
         Enseignant enseignant = enseignantRepository.findByEmail(email);
         if (enseignant != null) {
+            System.out.println("Found Enseignant: id=" + enseignant.getId() + ", email=" + enseignant.getEmail() + ", role=" + enseignant.getRole());
             return enseignant;
         }
-
         Etudiant etudiant = etudiantRepository.findByEmail(email);
-        return etudiant;
+        if (etudiant != null) {
+            System.out.println("Found Etudiant: id=" + etudiant.getId() + ", email=" + etudiant.getEmail() + ", role=" + etudiant.getRole());
+            return etudiant;
+        }
+        System.out.println("No user found for email: " + email);
+        return null;
     }
 
     public Utilisateur findById(Long id) {
@@ -116,12 +124,10 @@ public class UtilisateurService {
         String email = existing.getEmail();
         String password = existing.getPassword();
         String numeroInscription = null;
-        List<Parcour> parcoursList = null;
-
+        Parcour parcour = null;
         if (existing instanceof Etudiant etu) {
             numeroInscription = etu.getNumeroInscription();
-            parcoursList = etu.getParcours();
-        }
+            parcour = etu.getParcour();        }
 
         deleteExistingUtilisateur(existing);
 
@@ -134,7 +140,7 @@ public class UtilisateurService {
                 etu.setPassword(password);
                 etu.setRole(Role.Etudiant);
                 etu.setNumeroInscription(numeroInscription);
-                etu.setParcours(parcoursList);
+                etu.setParcour(parcour);
                 yield etudiantRepository.save(etu);
             }
             case Enseignant -> {
@@ -251,16 +257,14 @@ public class UtilisateurService {
 
         return utilisateurs;
     }
+
+
     public List<ParcourStatsDto> getStudentCountByParcour() {
-        List<Parcour> parcours = parcourRepository.findAll(); // Use instance
-        List<ParcourStatsDto> stats = new ArrayList<>();
-
-        for (Parcour parcour : parcours) {
-            Long count = etudiantRepository.countByParcoursContaining(parcour);
-            stats.add(new ParcourStatsDto(parcour.getNom(), count));
-        }
-
-        return stats;
+        List<Parcour> parcours = parcourRepository.findAll();
+        return parcours.stream().map(parcour -> {
+            Long count = etudiantRepository.countByParcour(parcour);
+            return new ParcourStatsDto(parcour.getId(), parcour.getNom(), count);
+        }).collect(Collectors.toList());
     }
 
     public void deleteUtilisateur(Long id) {

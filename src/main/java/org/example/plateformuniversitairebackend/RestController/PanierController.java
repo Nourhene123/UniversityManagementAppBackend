@@ -54,7 +54,7 @@ public class PanierController {
         return ResponseEntity.ok(updatedPanier);
     }
     @GetMapping("/semestre")
-    @PreAuthorize("hasRole('Administrateur')")
+    @PreAuthorize("hasRole('Administrateur') or hasRole('Enseignant')")
     public ResponseEntity<List<Panier>> getPaniersBySemestre(@RequestParam("semestreId") Long semestreId) {
         List<Panier> paniers = panierService.getPaniersBySemestre(semestreId);
         return ResponseEntity.ok(paniers);
