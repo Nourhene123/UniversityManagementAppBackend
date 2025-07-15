@@ -12,4 +12,6 @@ public class Enseignant extends Utilisateur {
 
     @OneToMany(mappedBy = "enseignant")
     private List<Matiere> matieres;
+
+
 }

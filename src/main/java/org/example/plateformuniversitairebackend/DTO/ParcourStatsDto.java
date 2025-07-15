@@ -4,7 +4,7 @@ public class ParcourStatsDto {
     private String parcourNom;
     private Long studentCount;
 
-    public ParcourStatsDto(String parcourNom, Long studentCount) {
+    public ParcourStatsDto(Long id, String parcourNom, Long studentCount) {
         this.parcourNom = parcourNom;
         this.studentCount = studentCount;
     }

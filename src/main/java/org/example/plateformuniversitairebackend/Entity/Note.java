@@ -17,4 +17,10 @@ public class Note {
     @ManyToOne
     @JoinColumn(name = "matiere_id")
     private Matiere matiere;
+
+    @ManyToOne
+    @JoinColumn(name = "etudiant_id")
+    private Etudiant etudiant;
+
+
 }
