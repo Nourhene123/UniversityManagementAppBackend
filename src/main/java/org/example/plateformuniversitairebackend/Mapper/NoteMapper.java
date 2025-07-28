@@ -3,7 +3,6 @@ package org.example.plateformuniversitairebackend.Mapper;
 import org.example.plateformuniversitairebackend.DTO.NoteDto;
 import org.example.plateformuniversitairebackend.Entity.Note;
 import org.springframework.stereotype.Component;
-
 @Component
 public class NoteMapper {
 
@@ -12,11 +11,8 @@ public class NoteMapper {
         dto.setId(note.getId());
         dto.setValeur(note.getValeur());
         dto.setTypeNote(note.getTypeNote());
-
-        if (note.getMatiere() != null) {
-            dto.setMatiereId(note.getMatiere().getId());
-        }
-
+        dto.setMatiereId(note.getMatiere() != null ? note.getMatiere().getId() : null);
+        dto.setEtudiantId(note.getEtudiant() != null ? note.getEtudiant().getId() : null);
         return dto;
     }
 
@@ -25,6 +21,7 @@ public class NoteMapper {
         note.setId(dto.getId());
         note.setValeur(dto.getValeur());
         note.setTypeNote(dto.getTypeNote());
+        // Matiere, Etudiant, and Semestre are set in service layer
         return note;
     }
 }

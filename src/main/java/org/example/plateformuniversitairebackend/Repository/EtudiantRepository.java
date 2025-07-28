@@ -19,7 +19,8 @@ public interface EtudiantRepository extends JpaRepository<Etudiant,Long> {
    Etudiant findByEmail(String email);
     Long countByRole(Role role);
     Long countByParcour(Parcour parcour);
-
+    @Query("SELECT e FROM Etudiant e LEFT JOIN FETCH e.notes WHERE e.Id = :id")
+    Optional<Etudiant> findById(Long id);
 
     @Query("UPDATE Etudiant e SET e.parcour = :parcour WHERE e.Id IN :etudiantIds")
     @Modifying(clearAutomatically = true)

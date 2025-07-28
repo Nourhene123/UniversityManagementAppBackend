@@ -1,6 +1,5 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
-import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.Entity.Etudiant;
 
 import java.util.List;

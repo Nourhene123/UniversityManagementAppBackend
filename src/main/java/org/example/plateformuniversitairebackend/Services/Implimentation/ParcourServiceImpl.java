@@ -5,10 +5,11 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.example.plateformuniversitairebackend.DTO.AssignationResultDto;
 import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.DTO.ParcourDto;
+import org.example.plateformuniversitairebackend.DTO.ParcourWithStudentsDto;
 import org.example.plateformuniversitairebackend.Entity.Etudiant;
-import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Panier;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
 import org.example.plateformuniversitairebackend.Mapper.EtudiantMapper;
@@ -18,10 +19,10 @@ import org.example.plateformuniversitairebackend.Repository.MatiereRepository;
 import org.example.plateformuniversitairebackend.Repository.PanierRepository;
 import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
 import org.example.plateformuniversitairebackend.Services.Interface.IParcourService;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -136,37 +137,42 @@ public class ParcourServiceImpl implements IParcourService {
     }
     @Override
     @Transactional
-    public List<Etudiant> assignManyEtudiantsToParcour(List<Long> etudiantIds, Long parcourId) {
+    public Map<String, List<Etudiant>> assignManyEtudiantsToParcour(List<Long> etudiantIds, Long parcourId) {
         Parcour parcour = parcourRepository.findById(parcourId)
-                .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + parcourId));
-        System.out.println("Found Parcour: " + parcour.getId() + ", " + parcour.getNom());
+                .orElseThrow(() -> new EntityNotFoundException("Parcour non trouvé"));
 
-        List<Etudiant> etudiants = etudiantRepository.findAllById(etudiantIds);
-        System.out.println("Found Etudiants: " + etudiants.size() + " students for IDs: " + etudiantIds);
+        List<Etudiant> success = new ArrayList<>();
+        List<Etudiant> failed = new ArrayList<>();
 
-        if (etudiants.isEmpty()) {
-            throw new RuntimeException("No students found for the provided IDs: " + etudiantIds);
-        }
+        for (Long etudiantId : etudiantIds) {
+            try {
+                Etudiant etudiant = etudiantRepository.findById(etudiantId)
+                        .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé: " + etudiantId));
+                etudiant.setParcour(parcour);
+                etudiantRepository.save(etudiant);
 
-        try {
-            // Execute custom JPQL query to update parcour_id
-            System.out.println("Executing JPQL query to assign Parcour ID: " + parcourId + " to Etudiant IDs: " + etudiantIds);
-            etudiantRepository.assignParcourToEtudiants(etudiantIds, parcour);
-            entityManager.flush();
-            System.out.println("Successfully executed JPQL update for " + etudiantIds.size() + " etudiants for Parcour: " + parcourId);
+                // Ajoute à la liste dans Parcour si pas déjà présent
+                if (!parcour.getEtudiants().contains(etudiant)) {
+                    parcour.getEtudiants().add(etudiant);
+                }
 
-            // Verify update
-            List<Etudiant> updatedEtudiants = etudiantRepository.findAllById(etudiantIds);
-            for (Etudiant updatedEtudiant : updatedEtudiants) {
-                System.out.println("Verified Etudiant: " + updatedEtudiant.getId() + ", prenom: " + updatedEtudiant.getPrenom() + ", new parcour_id: " + (updatedEtudiant.getParcour() != null ? updatedEtudiant.getParcour().getId() : null));
+                success.add(etudiant);
+            } catch (Exception e) {
+                failed.add(etudiantRepository.findById(etudiantId).orElse(null));
+                System.err.println("Erreur assignation étudiant " + etudiantId + ": " + e.getMessage());
             }
-            return updatedEtudiants;
-        } catch (Exception e) {
-            System.err.println("Error updating etudiants: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Failed to update etudiants: " + e.getMessage(), e);
         }
+
+        // Pas obligatoire de save `parcour`, car cascade = ALL (mais peut aider si on veut forcer la synchro)
+        parcourRepository.save(parcour);
+
+        Map<String, List<Etudiant>> result = new HashMap<>();
+        result.put("success", success);
+        result.put("failed", failed);
+        return result;
     }
+
+
 
     @Override
     public List<EtudiantDto> getEtudiantsByParcourId(Long id) {
@@ -191,5 +197,38 @@ public class ParcourServiceImpl implements IParcourService {
                 .map(parcourMapper::toDTO)
                 .collect(Collectors.toList());
     }
+    @Override
+    public List<ParcourWithStudentsDto> getStudentListByParcour() {
+        List<Parcour> parcours = parcourRepository.findAll();
+        if (parcours.isEmpty()) {
+            System.out.println("No parcours found in the database.");
+            return Collections.emptyList();
+        }
+
+        List<ParcourWithStudentsDto> result = new ArrayList<>();
+        for (Parcour parcour : parcours) {
+            Hibernate.initialize(parcour);
+            List<Etudiant> etudiants = etudiantRepository.findByParcour(parcour);
+            System.out.println("Fetching students for parcour: " + parcour.getNom() + ", count: " + etudiants.size());
+
+            List<Etudiant> validEtudiants = etudiants.stream()
+                    .filter(e -> e != null && e.getId() != null && e.getPrenom() != null && e.getNom() != null)
+                    .peek(e -> System.out.println("Etudiant: id=" + e.getId() + ", prenom=" + e.getPrenom() + ", nom=" + e.getNom()))
+                    .collect(Collectors.toList());
+
+            ParcourWithStudentsDto dto = new ParcourWithStudentsDto();
+            dto.setParcourNom(parcour.getNom() != null ? parcour.getNom() : "Unknown");
+            dto.setStudentCount(validEtudiants.size());
+            dto.setEtudiants(validEtudiants.stream()
+                    .map(etudiantMapper::toDTO)
+                    .peek(dtoEtudiant -> System.out.println("Mapped EtudiantDto: id=" + dtoEtudiant.getId() + ", prenom=" + dtoEtudiant.getPrenom() + ", nom=" + dtoEtudiant.getNom()))
+                    .collect(Collectors.toList()));
+
+            result.add(dto);
+        }
+
+        return result;
+    }
+
 
 }

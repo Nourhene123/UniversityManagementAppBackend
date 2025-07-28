@@ -74,7 +74,6 @@ public class MatiereServiceImpl implements IMatiereService {
         Matiere matiere = matiereRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Matiere not found with id: " + id));
 
-        // Validate input
         if (dto.getPanierId() == null || dto.getEnseignantId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "panierId and enseignantId cannot be null");
         }
@@ -97,12 +96,15 @@ public class MatiereServiceImpl implements IMatiereService {
         return matiereMapper.toDTO(updated);
     }
     @Override
-    public List<Matiere> getMatieresForEnseignant(String enseignantEmail) {
+    public List<MatiereDto> getMatieresForEnseignant(String enseignantEmail) {
         Enseignant enseignant = enseignantRepository.findByEmail(enseignantEmail);
         if (enseignant == null) {
-            throw new RuntimeException("Enseignant not found with email: " + enseignantEmail);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Enseignant not found with email: " + enseignantEmail);
         }
-        return matiereRepository.findByEnseignant(enseignant);
+        List<Matiere> matieres = matiereRepository.findByEnseignant(enseignant);
+        return matieres.stream()
+                .map(matiereMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override

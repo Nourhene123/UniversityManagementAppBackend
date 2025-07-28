@@ -24,7 +24,7 @@ public class Parcour {
     @JsonBackReference
     private List<Panier> paniers;
 
-    @OneToMany(mappedBy = "parcour")
+    @OneToMany(mappedBy = "parcour",cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<Etudiant> etudiants = new ArrayList<>();
 

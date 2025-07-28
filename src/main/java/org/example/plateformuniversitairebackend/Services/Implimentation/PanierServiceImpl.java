@@ -83,7 +83,6 @@ public class PanierServiceImpl implements IPanierService {
         panier.setNom(panierDTO.getNom());
         panier.setCoefficientTotal(panierDTO.getCoefficientTotal());
 
-        // Utilise semestreId pour récupérer l'entité Semestre
         if (panierDTO.getSemestreId() != null) {
             Semestre semestre = semestreRepository.findById(panierDTO.getSemestreId())
                     .orElseThrow(() -> new RuntimeException("Semestre not found with id: " + panierDTO.getSemestreId()));

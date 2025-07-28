@@ -3,7 +3,6 @@ package org.example.plateformuniversitairebackend.RestController;
 import lombok.RequiredArgsConstructor;
 import org.example.plateformuniversitairebackend.DTO.PanierDto;
 import org.example.plateformuniversitairebackend.Entity.Panier;
-import org.example.plateformuniversitairebackend.Entity.Semestre;
 import org.example.plateformuniversitairebackend.Repository.SemestreRepository;
 import org.example.plateformuniversitairebackend.Services.Implimentation.PanierServiceImpl;
 import org.springframework.http.HttpStatus;

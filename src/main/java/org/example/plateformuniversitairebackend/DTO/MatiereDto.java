@@ -1,5 +1,6 @@
 package org.example.plateformuniversitairebackend.DTO;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import lombok.Data;
 
 import java.util.List;
@@ -12,5 +13,8 @@ public class MatiereDto {
         private float coefficient;
         private Long panierId;
         private Long enseignantId;
+        @JsonManagedReference
         private List<NoteDto> notes;
+
+
 }
