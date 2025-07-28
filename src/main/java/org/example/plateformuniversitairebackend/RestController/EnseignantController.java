@@ -22,25 +22,12 @@ import java.util.stream.Collectors;
 public class EnseignantController {
 
     private final IMatiereService matiereService;
-
-    @GetMapping("/matieres")
+    @GetMapping("/enseignant/matieres")
     public ResponseEntity<List<MatiereDto>> getMatieresForCurrentEnseignant() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        List<Matiere> matieres = matiereService.getMatieresForEnseignant(email);
-        List<MatiereDto> result = matieres.stream().map(m -> {
-            MatiereDto dto = new MatiereDto();
-            dto.setId(m.getId());
-            dto.setNom(m.getNom());
-            dto.setCoefficient(m.getCoefficient());
-            dto.setVolumeHoraire(m.getVolumeHoraire());
-            dto.setPanierId(m.getPanier().getId());
-            dto.setEnseignantId(m.getEnseignant().getId());
-            return dto;
-        }).collect(Collectors.toList());
-
-        return ResponseEntity.ok(result);
+        List<MatiereDto> matieres = matiereService.getMatieresForEnseignant(email);
+        return ResponseEntity.ok(matieres);
     }
-
     @GetMapping("/parcours")
     public ResponseEntity<List<Parcour>> getParcoursForCurrentEnseignant() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();

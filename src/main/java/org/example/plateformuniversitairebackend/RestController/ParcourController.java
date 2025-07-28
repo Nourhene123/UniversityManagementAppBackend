@@ -1,17 +1,18 @@
 package org.example.plateformuniversitairebackend.RestController;
 
+import org.example.plateformuniversitairebackend.DTO.AssignationResultDto;
 import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.DTO.ParcourDto;
+import org.example.plateformuniversitairebackend.DTO.ParcourWithStudentsDto;
 import org.example.plateformuniversitairebackend.Entity.Etudiant;
 import org.example.plateformuniversitairebackend.Services.Interface.IParcourService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 
@@ -51,14 +52,23 @@ public class ParcourController {
         return ResponseEntity.ok(updated);
     }
     @PostMapping("/{parcourId}/assign-etudiants")
-    public ResponseEntity<List<Etudiant>> assignManyEtudiantsToParcour(@PathVariable Long parcourId, @RequestBody List<Long> etudiantIds) {
-        List<Etudiant> updatedEtudiants = parcourService.assignManyEtudiantsToParcour(etudiantIds, parcourId);
-        return ResponseEntity.ok(updatedEtudiants);
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Map<String, List<Etudiant>>> assignManyEtudiantsToParcour(
+            @PathVariable Long parcourId,
+            @RequestBody List<Long> etudiantIds) {
+
+        Map<String, List<Etudiant>> result = parcourService.assignManyEtudiantsToParcour(etudiantIds, parcourId);
+        return ResponseEntity.ok(result);
     }
-    /*@GetMapping("/{id}/etudiants")
-    public ResponseEntity<List<EtudiantDto>> getEtudiantsByParcour(@PathVariable Long id) {
-        return ResponseEntity.ok(parcourService.getEtudiantsByParcourId(id));
-    }*/
+
+
+    @GetMapping("/count/by-parcour")
+    @PreAuthorize("hasRole('Enseignant')")
+    public ResponseEntity<List<ParcourWithStudentsDto>> getStudentListByParcour() {
+        return ResponseEntity.ok(parcourService.getStudentListByParcour());
+    }
+
+
     @GetMapping("/{id}/etudiants")
     @PreAuthorize("hasRole('Enseignant')")
 

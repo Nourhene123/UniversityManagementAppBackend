@@ -1,6 +1,12 @@
 package org.example.plateformuniversitairebackend.Repository;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 
 public interface ParcourRepository extends JpaRepository<Parcour,Long> {
+    @Query("SELECT p FROM Parcour p LEFT JOIN FETCH p.etudiants WHERE p.id = :id")
+    Optional<Parcour> findByIdWithEtudiants(@Param("id") Long id);
 }

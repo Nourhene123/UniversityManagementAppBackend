@@ -1,7 +1,6 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
-import org.example.plateformuniversitairebackend.DTO.PanierDto;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
 
@@ -15,6 +14,6 @@ import java.util.List;
         void deleteMatiere(Long id);
         MatiereDto updateMatiere(Long id, MatiereDto Dto);
         List<Parcour> getParcoursForEnseignant(String enseignantEmail);
-        List<Matiere> getMatieresForEnseignant(String enseignantEmail);
+        List<MatiereDto> getMatieresForEnseignant(String enseignantEmail);
 
     }
