@@ -61,6 +61,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/paniers/**").hasRole("Administrateur")
                         .requestMatchers(HttpMethod.GET,"/api/paniers/**").hasRole("Enseignant")
                         .requestMatchers("/api/etudiants/notes").hasRole("Enseignant")
+                        .requestMatchers("/api/type-note-coefficients/**").hasRole("Enseignant")
                         .requestMatchers("/api/notes").hasAnyRole("Etudiant", "Enseignant")
                         .requestMatchers("/api/utilisateurs/all","/api/utilisateurs/count/by-role/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers(HttpMethod.PUT, "/api/utilisateurs/{id}/convert-to-admin").hasRole("Administrateur")
