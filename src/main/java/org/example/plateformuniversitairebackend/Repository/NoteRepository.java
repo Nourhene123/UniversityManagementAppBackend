@@ -8,4 +8,7 @@ import java.util.List;
 
 public interface NoteRepository extends JpaRepository<Note, Long> {
     List<Note> findByTypeNote(TypeNote typeNote);
+    List<Note> findByMatiereId(Long matiereId);
+    List<Note> findByEtudiantId(Long etudiantId);
+    List<Note> findByMatiereIdAndEtudiantId(Long matiereId, Long etudiantId);
 }
