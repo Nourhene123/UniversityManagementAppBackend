@@ -12,4 +12,5 @@ public interface IPanierService {
     void deletePanier(Long id);
     PanierDto updatePanier(Long id, PanierDto panierDTO);
     List<Panier> getPaniersBySemestre(Long semestreId);
+    List<PanierDto> getPaniersByTeacher();
 }

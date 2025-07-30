@@ -1,5 +1,6 @@
 package org.example.plateformuniversitairebackend.Services.Interface;
 
+import org.example.plateformuniversitairebackend.DTO.MatiereAverageDto;
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Entity.Matiere;
 import org.example.plateformuniversitairebackend.Entity.Parcour;
@@ -15,5 +16,6 @@ import java.util.List;
         MatiereDto updateMatiere(Long id, MatiereDto Dto);
         List<Parcour> getParcoursForEnseignant(String enseignantEmail);
         List<MatiereDto> getMatieresForEnseignant(String enseignantEmail);
+        List<MatiereAverageDto> getMatiereAverages(Long matiereId);
 
     }

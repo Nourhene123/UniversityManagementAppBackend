@@ -2,25 +2,30 @@ package org.example.plateformuniversitairebackend.Services.Implimentation;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.example.plateformuniversitairebackend.DTO.MatiereAverageDto;
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Mapper.MatiereMapper;
-import org.example.plateformuniversitairebackend.Repository.EnseignantRepository;
-import org.example.plateformuniversitairebackend.Repository.MatiereRepository;
-import org.example.plateformuniversitairebackend.Repository.PanierRepository;
+import org.example.plateformuniversitairebackend.Repository.*;
 import org.example.plateformuniversitairebackend.Services.Interface.IMatiereService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+
+import static org.hibernate.sql.ast.SqlTreeCreationLogger.LOGGER;
 
 @Service
 @RequiredArgsConstructor
 public class MatiereServiceImpl implements IMatiereService {
     private final MatiereRepository matiereRepository;
     private final PanierRepository panierRepository;
+
+    private final NoteRepository noteRepository;
+    private final TypeNoteCoefficientRepository coefficientRepository;
     private final EnseignantRepository enseignantRepository;
     private final MatiereMapper matiereMapper;
 
@@ -38,6 +43,53 @@ public class MatiereServiceImpl implements IMatiereService {
         Matiere matiere = matiereRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Matiere not found with id: " + id));
         return matiereMapper.toDTO(matiere);
+    }
+    @Override
+    public List<MatiereAverageDto> getMatiereAverages(Long matiereId) {
+        // Verify matiere exists
+        Matiere matiere = matiereRepository.findById(matiereId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Matiere not found with id: " + matiereId));
+
+        // Fetch notes for the matiere
+        List<Note> notes = noteRepository.findByMatiereId(matiereId);
+        if (notes.isEmpty()) {
+            return List.of();
+        }
+
+        // Fetch coefficients for the matiere
+        List<TypeNoteCoefficient> coefficients = coefficientRepository.findByMatiereId(matiereId);
+        Map<TypeNote, Double> coefficientMap = coefficients.stream()
+                .collect(Collectors.toMap(TypeNoteCoefficient::getTypeNote, TypeNoteCoefficient::getCoefficient, (v1, v2) -> v1));
+
+        // Group notes by student
+        Map<Long, List<Note>> groupedNotes = notes.stream()
+                .collect(Collectors.groupingBy(note -> note.getEtudiant().getId()));
+
+        // Calculate weighted averages for each student
+        return groupedNotes.entrySet().stream()
+                .map(entry -> {
+                    Long etudiantId = entry.getKey();
+                    List<Note> studentNotes = entry.getValue();
+                    Etudiant etudiant = studentNotes.get(0).getEtudiant();
+
+                    double weightedSum = studentNotes.stream()
+                            .mapToDouble(note -> {
+                                Double typeCoefficient = coefficientMap.getOrDefault(note.getTypeNote(), 1.0);
+                                return note.getValeur() * typeCoefficient;
+                            })
+                            .sum();
+
+                    double moyenne = Math.round(weightedSum * 100.0) / 100.0;
+
+                    MatiereAverageDto dto = new MatiereAverageDto();
+                    dto.setMatiereId(matiereId);
+                    dto.setMatiereNom(matiere.getNom());
+                    dto.setEtudiantId(etudiantId);
+                    dto.setEtudiantNom(etudiant.getPrenom() + " " + etudiant.getNom());
+                    dto.setMoyenne(moyenne);
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     @Override

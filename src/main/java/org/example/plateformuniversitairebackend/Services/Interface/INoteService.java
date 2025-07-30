@@ -15,5 +15,4 @@ public interface INoteService {
     List<NoteDto> getNotesByType(TypeNote typeNote);
     NoteDto updateNote(Long id, NoteDto dto);
 
-    List<MatiereAverageDto> getMatiereAverages(Long matiereId, Long etudiantId);
 }

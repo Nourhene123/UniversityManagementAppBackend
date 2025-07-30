@@ -10,6 +10,6 @@ import java.util.List;
 
 public interface MatiereRepository extends JpaRepository<Matiere, Long> {
     List<Matiere> findByEnseignant(Enseignant enseignant);
-
+    List<Matiere> findByEnseignantEmail(String email);
 
 }

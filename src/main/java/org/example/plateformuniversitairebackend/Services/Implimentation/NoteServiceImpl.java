@@ -106,53 +106,5 @@ public class NoteServiceImpl implements INoteService {
                 .map(noteMapper::toDTO)
                 .collect(Collectors.toList());
     }
-    @Override
-    public List<MatiereAverageDto> getMatiereAverages(Long matiereId, Long etudiantId) {
-        List<Note> notes = (matiereId != null && etudiantId != null)
-                ? noteRepository.findByMatiereIdAndEtudiantId(matiereId, etudiantId)
-                : (matiereId != null ? noteRepository.findByMatiereId(matiereId)
-                : noteRepository.findByEtudiantId(etudiantId));
 
-        Set<Long> matiereIds = notes.stream()
-                .map(note -> note.getMatiere().getId())
-                .collect(Collectors.toSet());
-        List<TypeNoteCoefficient> coefficients = coefficientRepository.findByMatiereIdIn(matiereIds);
-        Map<Long, Map<TypeNote, Double>> coefficientMap = coefficients.stream()
-                .collect(Collectors.groupingBy(
-                        c -> c.getMatiere().getId(),
-                        Collectors.toMap(TypeNoteCoefficient::getTypeNote, TypeNoteCoefficient::getCoefficient)
-                ));
-
-        Map<Long, Map<Long, List<Note>>> groupedNotes = notes.stream()
-                .collect(Collectors.groupingBy(
-                        note -> note.getMatiere().getId(),
-                        Collectors.groupingBy(note -> note.getEtudiant().getId())
-                ));
-
-        return groupedNotes.entrySet().stream()
-                .flatMap(matiereEntry -> matiereEntry.getValue().entrySet().stream()
-                        .map(etudiantEntry -> {
-                            List<Note> studentNotes = etudiantEntry.getValue();
-                            Map<TypeNote, Double> matiereCoefficients = coefficientMap.getOrDefault(matiereEntry.getKey(), Map.of());
-                            double weightedSum = studentNotes.stream()
-                                    .mapToDouble(note -> {
-                                        Double coefficient = matiereCoefficients.getOrDefault(note.getTypeNote(), 0.0);
-                                        return note.getValeur() * coefficient;
-                                    })
-                                    .sum();
-                            double totalCoefficient = studentNotes.stream()
-                                    .mapToDouble(note -> matiereCoefficients.getOrDefault(note.getTypeNote(), 0.0))
-                                    .sum();
-                            double moyenne = totalCoefficient > 0 ? weightedSum / totalCoefficient : 0.0;
-
-                            MatiereAverageDto dto = new MatiereAverageDto();
-                            dto.setMatiereId(matiereEntry.getKey());
-                            dto.setEtudiantId(etudiantEntry.getKey());
-                            dto.setMatiereNom(studentNotes.get(0).getMatiere().getNom());
-                            dto.setEtudiantNom(studentNotes.get(0).getEtudiant().getPrenom() + " " + studentNotes.get(0).getEtudiant().getNom());
-                            dto.setMoyenne(Math.round(moyenne * 100.0) / 100.0);
-                            return dto;
-                        }))
-                .collect(Collectors.toList());
-    }
 }

@@ -14,6 +14,7 @@ import org.example.plateformuniversitairebackend.Repository.PanierRepository;
 import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
 import org.example.plateformuniversitairebackend.Repository.SemestreRepository;
 import org.example.plateformuniversitairebackend.Services.Interface.IPanierService;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,7 +38,25 @@ public class PanierServiceImpl implements IPanierService {
                 .map(panierMapper::toDTO)
                 .collect(Collectors.toList());
     }
- 
+    private String getAuthenticatedTeacherEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+    @Override
+    public List<PanierDto> getPaniersByTeacher() {
+        String teacherEmail = getAuthenticatedTeacherEmail();
+        List<Matiere> teacherMatieres = matiereRepository.findByEnseignantEmail(teacherEmail);
+        if (teacherMatieres.isEmpty()) {
+            return List.of();
+        }
+        List<Long> panierIds = teacherMatieres.stream()
+                .map(Matiere::getPanierId)
+                .filter(id -> id != null)
+                .distinct()
+                .collect(Collectors.toList());
+        return panierRepository.findAllById(panierIds).stream()
+                .map(panierMapper::toDTO)
+                .collect(Collectors.toList());
+    }
     @Override
     public PanierDto getPanierById(Long id) {
         Panier panier = panierRepository.findById(id)

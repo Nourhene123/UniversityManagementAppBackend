@@ -28,6 +28,10 @@ public class PanierController {
         List<PanierDto> paniers = panierService.getAllPaniers();
         return new ResponseEntity<>(paniers, HttpStatus.OK);
     }
+    @GetMapping("/teacher")
+    public ResponseEntity<List<PanierDto>> getPaniersByTeacher() {
+        return ResponseEntity.ok(panierService.getPaniersByTeacher());
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<PanierDto> getPanierById(@PathVariable Long id) {
