@@ -2,10 +2,13 @@ package org.example.plateformuniversitairebackend.Entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
+
 import java.util.List;
 
 @Entity
 @Data
+@RequiredArgsConstructor
 public class Matiere {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,6 +35,8 @@ public class Matiere {
         return "Matiere{id=" + id + ", name=" + nom + "}";
     }
 
-
+    public Long getPanierId() {
+        return (panier != null) ? panier.getId() : null;
+    }
 
 }

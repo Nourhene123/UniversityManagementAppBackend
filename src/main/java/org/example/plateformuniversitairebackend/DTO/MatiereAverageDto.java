@@ -5,8 +5,8 @@ import lombok.Data;
 @Data
 public class MatiereAverageDto {
     private Long matiereId;
-    private Long etudiantId;
     private String matiereNom;
+    private Long etudiantId;
     private String etudiantNom;
     private double moyenne;
 }

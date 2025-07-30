@@ -1,4 +1,5 @@
 package org.example.plateformuniversitairebackend.RestController;
+import org.example.plateformuniversitairebackend.DTO.MatiereAverageDto;
 import org.example.plateformuniversitairebackend.DTO.MatiereDto;
 import org.example.plateformuniversitairebackend.Services.Interface.IMatiereService;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,11 @@ public class MatiereController {
     @GetMapping("/{id}")
     public ResponseEntity<MatiereDto> getMatiereById(@PathVariable Long id) {
         return ResponseEntity.ok(matiereService.getMatiereById(id));
+    }
+    @GetMapping("/averages/{matiereId}")
+    public ResponseEntity<List<MatiereAverageDto>> getMatiereAverages(@PathVariable Long matiereId) {
+        List<MatiereAverageDto> averages = matiereService.getMatiereAverages(matiereId);
+        return ResponseEntity.ok(averages);
     }
 
     @PostMapping

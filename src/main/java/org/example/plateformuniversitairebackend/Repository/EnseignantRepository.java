@@ -11,6 +11,7 @@ public interface EnseignantRepository extends JpaRepository<Enseignant,Long> {
     List<Enseignant> findByDepartement(String departement);
     List<Enseignant> findByRole(String role);
 
+
     Enseignant findByEmail(String email);
     Long countByRole(Role role);
 }

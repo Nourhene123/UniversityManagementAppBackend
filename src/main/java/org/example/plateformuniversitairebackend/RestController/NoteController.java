@@ -1,5 +1,6 @@
 package org.example.plateformuniversitairebackend.RestController;
 
+import org.example.plateformuniversitairebackend.DTO.MatiereAverageDto;
 import org.example.plateformuniversitairebackend.DTO.NoteDto;
 import org.example.plateformuniversitairebackend.Entity.TypeNote;
 import org.example.plateformuniversitairebackend.Services.Interface.INoteService;
@@ -59,4 +60,5 @@ import java.util.List;
     public ResponseEntity<List<NoteDto>> getNotesByType(@RequestParam String typeNote) {
         return ResponseEntity.ok(noteService.getNotesByType(TypeNote.valueOf(typeNote)));
     }
+
 }
