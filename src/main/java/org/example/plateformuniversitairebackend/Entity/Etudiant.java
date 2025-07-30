@@ -26,5 +26,10 @@ public class Etudiant extends Utilisateur {
         this.parcour = parcour;
     }
 
+    @ManyToOne
+    @JoinColumn(name = "classe_id")
+    private Classe classe;
+
+
 
 }
