@@ -63,22 +63,24 @@ public class ParcourController {
 
 
     @GetMapping("/count/by-parcour")
-    @PreAuthorize("hasRole('Enseignant')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
     public ResponseEntity<List<ParcourWithStudentsDto>> getStudentListByParcour() {
         return ResponseEntity.ok(parcourService.getStudentListByParcour());
     }
 
 
     @GetMapping("/{id}/etudiants")
-    @PreAuthorize("hasRole('Enseignant')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
 
     public ResponseEntity<List<EtudiantDto>> getEtudiantsByParcourId(@PathVariable Long id) {
         List<EtudiantDto> etudiants = parcourService.getEtudiantsByParcourId(id);
         return new ResponseEntity<>(etudiants, HttpStatus.OK);
     }
 
+
     @GetMapping("/matiere/{matiereId}")
-    @PreAuthorize("hasRole('Enseignant')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+
     public ResponseEntity<List<ParcourDto>> getParcoursByMatiereId(@PathVariable Long matiereId) {
         List<ParcourDto> parcours = parcourService.getParcoursByMatiereId(matiereId);
         return new ResponseEntity<>(parcours, HttpStatus.OK);
