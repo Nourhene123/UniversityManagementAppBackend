@@ -11,5 +11,6 @@ public class ClasseDto {
     private String section;
     private Long parcourId;
     private List<Long> matiereIds;
+    private List<Long> etudiantIds;
     private List<Long> enseignantIds;
 }
