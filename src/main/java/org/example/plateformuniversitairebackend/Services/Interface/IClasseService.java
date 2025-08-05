@@ -12,4 +12,5 @@ public interface IClasseService {
     ClasseDto getClasseById(Long id);
     void deleteClasse(Long id);
     List<EtudiantDto> getEtudiantsByClasseId(Long classeId);
+    List<ClasseDto> getClassesByEnseignantId(Long enseignantId);
 }

@@ -200,4 +200,32 @@ public class ClasseServiceImpl implements IClasseService {
         logger.info("Fetched {} students for class ID: {}", etudiantDtos.size(), classeId);
         return etudiantDtos;
     }
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClasseDto> getClassesByEnseignantId(Long enseignantId) {
+        logger.debug("Fetching classes for enseignant ID: {}", enseignantId);
+
+        // Verify if the enseignant exists
+        enseignantRepository.findById(enseignantId)
+                .orElseThrow(() -> {
+                    logger.error("Enseignant not found with ID: {}", enseignantId);
+                    return new RuntimeException("Enseignant not found with ID: " + enseignantId);
+                });
+
+        // Fetch classes where enseignantId is in the enseignants list
+        List<Classe> classes = classeRepository.findByEnseignantsId(enseignantId);
+
+        if (classes.isEmpty()) {
+            logger.info("No classes found for enseignant ID: {}", enseignantId);
+            return List.of();
+        }
+
+        // Convert to DTOs
+        List<ClasseDto> classeDtos = classes.stream()
+                .map(classeMapper::toDto)
+                .collect(Collectors.toList());
+
+        logger.info("Fetched {} classes for enseignant ID: {}", classeDtos.size(), enseignantId);
+        return classeDtos;
+    }
 }

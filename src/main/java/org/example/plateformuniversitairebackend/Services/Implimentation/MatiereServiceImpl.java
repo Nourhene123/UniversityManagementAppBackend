@@ -72,14 +72,24 @@ public class MatiereServiceImpl implements IMatiereService {
                     List<Note> studentNotes = entry.getValue();
                     Etudiant etudiant = studentNotes.get(0).getEtudiant();
 
-                    double weightedSum = studentNotes.stream()
-                            .mapToDouble(note -> {
-                                Double typeCoefficient = coefficientMap.getOrDefault(note.getTypeNote(), 1.0);
-                                return note.getValeur() * typeCoefficient;
-                            })
-                            .sum();
+                    // Calculate weighted sum and sum of coefficients
+                    double weightedSum = 0.0;
+                    double coefficientSum = 0.0;
 
-                    double moyenne = Math.round(weightedSum * 100.0) / 100.0;
+                    for (Note note : studentNotes) {
+                        Double typeCoefficient = coefficientMap.getOrDefault(note.getTypeNote(), 1.0);
+                        weightedSum += note.getValeur() * typeCoefficient;
+                        coefficientSum += typeCoefficient;
+                    }
+
+                    // Calculate weighted average, handle division by zero
+                    double moyenne = coefficientSum > 0 ? weightedSum / coefficientSum : 0.0;
+
+                    // Cap the average at 20
+                    moyenne = Math.min(moyenne, 20.0);
+
+                    // Round to two decimal places
+                    moyenne = Math.round(moyenne * 100.0) / 100.0;
 
                     MatiereAverageDto dto = new MatiereAverageDto();
                     dto.setMatiereId(matiereId);
@@ -91,7 +101,6 @@ public class MatiereServiceImpl implements IMatiereService {
                 })
                 .collect(Collectors.toList());
     }
-
     @Override
     public MatiereDto saveMatiere(MatiereDto dto) {
         Matiere matiere = matiereMapper.toEntity(dto);

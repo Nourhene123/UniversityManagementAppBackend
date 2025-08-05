@@ -72,20 +72,7 @@ public class ParcourServiceImpl implements IParcourService {
             parcour.setPaniers(null);
         }
 
-
         Parcour savedParcour = parcourRepository.save(parcour);
-
-        if (dto.getEtudiantIds() != null && !dto.getEtudiantIds().isEmpty()) {
-            List<Etudiant> etudiants = etudiantRepository.findAllById(dto.getEtudiantIds());
-            if (etudiants.size() != dto.getEtudiantIds().size()) {
-                throw new RuntimeException("Un ou plusieurs étudiants sont introuvables");
-            }
-            for (Etudiant etu : etudiants) {
-                etu.setParcour(savedParcour);
-            }
-            etudiantRepository.saveAll(etudiants);
-        }
-
         return parcourMapper.toDTO(savedParcour);
     }
 

@@ -8,5 +8,4 @@ import java.util.List;
 public class SemestreDto {
     private Long id;
     private String nom;
-    private List<Long> panierIds;
 }

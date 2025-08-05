@@ -13,13 +13,7 @@ public class SemestreMapper {
         SemestreDto dto = new SemestreDto();
         dto.setId(semestre.getId());
         dto.setNom(semestre.getNom());
-        if (semestre.getPaniers() != null) {
-            dto.setPanierIds(
-                    semestre.getPaniers().stream()
-                            .map(panier -> panier.getId())
-                            .collect(Collectors.toList())
-            );
-        }
+
         return dto;
     }
 
@@ -27,7 +21,6 @@ public class SemestreMapper {
         Semestre semestre = new Semestre();
         semestre.setId(dto.getId());
         semestre.setNom(dto.getNom());
-        // paniers handled in the service layer
         return semestre;
     }
 }

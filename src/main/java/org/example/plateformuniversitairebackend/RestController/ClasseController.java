@@ -5,6 +5,7 @@ import org.example.plateformuniversitairebackend.DTO.ClasseDto;
 import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.Services.Interface.IClasseService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -67,4 +68,13 @@ public class ClasseController {
     public ResponseEntity<List<EtudiantDto>> getEtudiantsByClasseId(@PathVariable Long id) {
         return ResponseEntity.ok(classeService.getEtudiantsByClasseId(id));
     }
+
+    @GetMapping("/enseignant/{enseignantId}")
+
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+    public ResponseEntity<List<ClasseDto>> getClassesByEnseignantId(@PathVariable Long enseignantId) {
+        List<ClasseDto> classes = classeService.getClassesByEnseignantId(enseignantId);
+        return ResponseEntity.ok(classes);
+    }
+
 }

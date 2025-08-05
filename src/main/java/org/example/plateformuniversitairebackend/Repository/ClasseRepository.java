@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface ClasseRepository extends JpaRepository<Classe, Long> {
     List<Classe> findByParcourId(Long parcourId);
+    List<Classe> findByEnseignantsId(Long enseignantId);
 }
