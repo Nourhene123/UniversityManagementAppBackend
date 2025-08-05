@@ -33,12 +33,17 @@ public class MatiereController {
         return ResponseEntity.ok(matiereService.getMatiereById(id));
     }
     @GetMapping("/averages/{matiereId}")
+
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+
     public ResponseEntity<List<MatiereAverageDto>> getMatiereAverages(@PathVariable Long matiereId) {
         List<MatiereAverageDto> averages = matiereService.getMatiereAverages(matiereId);
         return ResponseEntity.ok(averages);
     }
 
+
     @PostMapping
+    @PreAuthorize("hasRole('Administrateur')")
     public ResponseEntity<MatiereDto> createMatiere(@RequestBody MatiereDto dto) {
         MatiereDto saved = matiereService.saveMatiere(dto);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);

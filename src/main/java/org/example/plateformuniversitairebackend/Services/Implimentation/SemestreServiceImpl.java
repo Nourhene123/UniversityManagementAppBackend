@@ -39,13 +39,7 @@ public class SemestreServiceImpl implements ISemestreService {
     public SemestreDto saveSemestre(SemestreDto dto) {
         Semestre semestre = semestreMapper.toEntity(dto);
 
-        if (dto.getPanierIds() != null && !dto.getPanierIds().isEmpty()) {
-            List<Panier> paniers = dto.getPanierIds().stream()
-                    .map(id -> panierRepository.findById(id)
-                            .orElseThrow(() -> new RuntimeException("Panier not found with id: " + id)))
-                    .collect(Collectors.toList());
-            semestre.setPaniers(paniers);
-        }
+
 
         Semestre saved = semestreRepository.save(semestre);
         return semestreMapper.toDTO(saved);

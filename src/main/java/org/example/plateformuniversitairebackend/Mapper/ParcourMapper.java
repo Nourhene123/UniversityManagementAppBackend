@@ -16,13 +16,7 @@ public class ParcourMapper {
         dto.setAnnee(parcour.getAnnee());
         dto.setLibelle(parcour.getLibelle());
 
-        if (parcour.getEtudiants() != null) {
-            dto.setEtudiantIds(
-                    parcour.getEtudiants().stream()
-                            .map(e -> e.getId())
-                            .collect(Collectors.toList())
-            );
-        }
+
 
         if (parcour.getPaniers() != null) {
             dto.setPanierIds(
