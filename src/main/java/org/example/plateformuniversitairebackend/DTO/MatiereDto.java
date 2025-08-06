@@ -11,10 +11,5 @@ public class MatiereDto {
         private String nom;
         private int volumeHoraire;
         private float coefficient;
-        private Long panierId;
         private Long enseignantId;
-        @JsonManagedReference
-        private List<NoteDto> notes;
-
-
 }
