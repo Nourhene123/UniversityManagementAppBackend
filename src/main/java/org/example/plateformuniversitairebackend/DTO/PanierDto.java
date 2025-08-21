@@ -10,8 +10,5 @@ public class PanierDto {
     private String nom;
     private float coefficientTotal;
     private Long semestreId;
-    private Long parcourId;
     private List<Long> matiereIds;
-
-
 }

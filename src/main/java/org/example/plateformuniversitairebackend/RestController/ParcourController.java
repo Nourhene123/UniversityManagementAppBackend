@@ -31,6 +31,8 @@ public class ParcourController {
     }
 
     @GetMapping("/{id}")
+
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
     public ResponseEntity<ParcourDto> getParcourById(@PathVariable Long id) {
         return ResponseEntity.ok(parcourService.getParcourById(id));
     }

@@ -5,7 +5,6 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.example.plateformuniversitairebackend.DTO.AssignationResultDto;
 import org.example.plateformuniversitairebackend.DTO.EtudiantDto;
 import org.example.plateformuniversitairebackend.DTO.ParcourDto;
 import org.example.plateformuniversitairebackend.DTO.ParcourWithStudentsDto;
@@ -22,24 +21,24 @@ import org.example.plateformuniversitairebackend.Services.Interface.IParcourServ
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-
 @RequiredArgsConstructor
 public class ParcourServiceImpl implements IParcourService {
     private final ParcourRepository parcourRepository;
     private final PanierRepository panierRepository;
     private final EtudiantRepository etudiantRepository;
-
     private final MatiereRepository matiereRepository;
     private final ParcourMapper parcourMapper;
     private final EtudiantMapper etudiantMapper;
     @PersistenceContext
     private EntityManager entityManager;
-
-
 
     @Override
     public List<ParcourDto> getAllParcours() {
@@ -67,9 +66,8 @@ public class ParcourServiceImpl implements IParcourService {
                 throw new RuntimeException("Un ou plusieurs paniers sont introuvables");
             }
             parcour.setPaniers(paniers);
-            paniers.forEach(panier -> panier.setParcour(parcour));
         } else {
-            parcour.setPaniers(null);
+            parcour.setPaniers(new ArrayList<>());
         }
 
         Parcour savedParcour = parcourRepository.save(parcour);
@@ -83,7 +81,9 @@ public class ParcourServiceImpl implements IParcourService {
         }
         parcourRepository.deleteById(id);
     }
+
     @Override
+    @Transactional
     public ParcourDto updateParcour(Long id, ParcourDto dto) {
         Parcour existingParcour = parcourRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Parcour not found with id: " + id));
@@ -101,20 +101,12 @@ public class ParcourServiceImpl implements IParcourService {
             if (existingParcour.getPaniers() == null) {
                 existingParcour.setPaniers(new ArrayList<>());
             } else {
-
-                existingParcour.getPaniers().removeIf(panier -> !dto.getPanierIds().contains(panier.getId()));
+                existingParcour.getPaniers().clear();
             }
 
-            for (Panier newPanier : newPaniers) {
-                if (!existingParcour.getPaniers().contains(newPanier)) {
-                    existingParcour.getPaniers().add(newPanier);
-                    newPanier.setParcour(existingParcour);
-                }
-            }
+            existingParcour.getPaniers().addAll(newPaniers);
         } else {
-
             if (existingParcour.getPaniers() != null) {
-                existingParcour.getPaniers().forEach(panier -> panier.setParcour(null));
                 existingParcour.getPaniers().clear();
             }
         }
@@ -122,6 +114,7 @@ public class ParcourServiceImpl implements IParcourService {
         Parcour updated = parcourRepository.save(existingParcour);
         return parcourMapper.toDTO(updated);
     }
+
     @Override
     @Transactional
     public Map<String, List<Etudiant>> assignManyEtudiantsToParcour(List<Long> etudiantIds, Long parcourId) {
@@ -138,7 +131,6 @@ public class ParcourServiceImpl implements IParcourService {
                 etudiant.setParcour(parcour);
                 etudiantRepository.save(etudiant);
 
-                // Ajoute à la liste dans Parcour si pas déjà présent
                 if (!parcour.getEtudiants().contains(etudiant)) {
                     parcour.getEtudiants().add(etudiant);
                 }
@@ -150,7 +142,6 @@ public class ParcourServiceImpl implements IParcourService {
             }
         }
 
-        // Pas obligatoire de save `parcour`, car cascade = ALL (mais peut aider si on veut forcer la synchro)
         parcourRepository.save(parcour);
 
         Map<String, List<Etudiant>> result = new HashMap<>();
@@ -158,8 +149,6 @@ public class ParcourServiceImpl implements IParcourService {
         result.put("failed", failed);
         return result;
     }
-
-
 
     @Override
     public List<EtudiantDto> getEtudiantsByParcourId(Long id) {
@@ -169,7 +158,7 @@ public class ParcourServiceImpl implements IParcourService {
         List<Etudiant> etudiants = etudiantRepository.findByParcour(parcour);
 
         return etudiants.stream()
-                .map(etudiant -> etudiantMapper.toDTO(etudiant))
+                .map(etudiantMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
@@ -178,12 +167,11 @@ public class ParcourServiceImpl implements IParcourService {
         matiereRepository.findById(matiereId)
                 .orElseThrow(() -> new RuntimeException("Matiere not found: " + matiereId));
         List<Panier> paniers = panierRepository.findByMatiereId(matiereId);
-        return paniers.stream()
-                .map(panier -> panier.getParcour())
-                .filter(parcour -> parcour != null)
+        return parcourRepository.findByPaniersIn(paniers).stream()
                 .map(parcourMapper::toDTO)
                 .collect(Collectors.toList());
     }
+
     @Override
     public List<ParcourWithStudentsDto> getStudentListByParcour() {
         List<Parcour> parcours = parcourRepository.findAll();
@@ -216,6 +204,4 @@ public class ParcourServiceImpl implements IParcourService {
 
         return result;
     }
-
-
 }

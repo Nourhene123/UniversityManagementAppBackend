@@ -13,7 +13,6 @@ public class MatiereMapper {
         dto.setVolumeHoraire(matiere.getVolumeHoraire());
         dto.setCoefficient(matiere.getCoefficient());
 
-        dto.setPanierId(matiere.getPanier() != null ? matiere.getPanier().getId() : null);
         dto.setEnseignantId(matiere.getEnseignant() != null ? matiere.getEnseignant().getId() : null);
 
         return dto;

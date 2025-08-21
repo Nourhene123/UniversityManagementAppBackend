@@ -16,6 +16,7 @@ import java.util.Optional;
 public interface EtudiantRepository extends JpaRepository<Etudiant,Long> {
     Optional<Etudiant> findByNumeroInscription(String numeroInscription);
     List<Etudiant> findByRole(String role);
+    List<Etudiant> findByClasseId(Long classeId);
    Etudiant findByEmail(String email);
     Long countByRole(Role role);
     Long countByParcour(Parcour parcour);

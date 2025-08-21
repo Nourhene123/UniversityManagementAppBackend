@@ -47,14 +47,18 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api-docs/**"
                         ).permitAll()
-                        .requestMatchers( "/api/matieres/**").hasAnyRole("Administrateur", "Enseignant")
+
+                                .requestMatchers(  "/enseignant/register").hasRole("Administrateur")
+
+
+                                .requestMatchers( "/api/matieres/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/parcours/matiere/**").hasAnyRole("Enseignant", "Administrateur") // Add this
-                        .requestMatchers("/api/parcours/**").hasRole("Administrateur")
+                        .requestMatchers("/api/parcours/**").hasAnyRole("Enseignant", "Administrateur")
                         .requestMatchers(  "/{parcourId}/assign-etudiants").hasRole("Administrateur")
                         .requestMatchers(HttpMethod.GET, "/api/parcours/count/by-parcour").hasRole("Enseignant")
                         .requestMatchers("/api/etudiants/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/semestres/**").hasAnyRole("Administrateur", "Enseignant")
-
+                        .requestMatchers("/api/enseignants/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/notes/by-semestre-and-type").hasRole("Enseignant")
                         .requestMatchers("/api/paniers/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/classes/**").hasAnyRole("Administrateur", "Enseignant")

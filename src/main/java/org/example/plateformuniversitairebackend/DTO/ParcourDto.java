@@ -3,6 +3,7 @@ package org.example.plateformuniversitairebackend.DTO;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
+
 import java.util.List;
 
 @Data

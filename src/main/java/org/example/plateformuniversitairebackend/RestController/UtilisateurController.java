@@ -16,13 +16,18 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/utilisateurs")
+@CrossOrigin("*")
 
 @SecurityRequirement(name = "bearerAuth")
 public class UtilisateurController {
@@ -37,7 +42,7 @@ public class UtilisateurController {
     @PostMapping("/register")
     public ResponseEntity<?> createUtilisateur(@Valid @RequestBody RegisterDto registerDto) {
         try {
-            if (!registerDto.getRole().equals(Role.Etudiant.name())) {
+            if (!registerDto.getRole().trim().toUpperCase().equals("ETUDIANT")) {
                 return ResponseEntity.badRequest().body("Only Etudiant role is allowed for public registration");
             }
             Utilisateur savedUtilisateur = utilisateurService.createUtilisateur(registerDto);
@@ -54,6 +59,31 @@ public class UtilisateurController {
             return ResponseEntity.status(HttpStatus.CREATED).body(savedUtilisateur);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    @PostMapping("/enseignant/register")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<?> createEnseignant(@Valid @RequestBody RegisterDto registerDto, BindingResult result) {
+        if (result.hasErrors()) {
+            Map<String, String> errors = result.getFieldErrors().stream()
+                    .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage));
+            return ResponseEntity.badRequest().body(errors);
+        }
+        try {
+            Utilisateur utilisateur = utilisateurService.createUtilisateur(registerDto);
+            return ResponseEntity.ok(new UtilisateurDto(
+                    utilisateur.getId(),
+                    utilisateur.getPrenom(),
+                    utilisateur.getNom(),
+                    utilisateur.getEmail(),
+                    null, // Don't return password
+                    utilisateur.getRole(),
+                    utilisateur.getNom(),
+                    null,
+                    utilisateur instanceof Enseignant ? ((Enseignant) utilisateur).getDepartement() : null
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 

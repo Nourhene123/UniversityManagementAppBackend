@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
             dto.setNom(panier.getNom());
             dto.setCoefficientTotal(panier.getCoefficientTotal());
             dto.setSemestreId(panier.getSemestre() != null ? panier.getSemestre().getId() : null);
-            dto.setParcourId(panier.getParcour() != null ? panier.getParcour().getId() : null);
             dto.setMatiereIds(panier.getMatieres() != null ?
                     panier.getMatieres().stream().map(Matiere::getId).collect(Collectors.toList()) : null);
             return dto;

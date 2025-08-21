@@ -1,5 +1,5 @@
 package org.example.plateformuniversitairebackend.Entity;
-import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +18,6 @@ public class Matiere {
     private int volumeHoraire;
     private float coefficient;
 
-    @ManyToOne
-    @JoinColumn(name = "panier_id")
-    @JsonBackReference
-    private Panier panier;
-
     @OneToMany(mappedBy = "matiere", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Note> notes;
 
@@ -32,11 +27,6 @@ public class Matiere {
 
     @Override
     public String toString() {
-        return "Matiere{id=" + id + ", name=" + nom + "}";
+        return "Matiere{id=" + id + ", nom='" + nom + "'}";
     }
-
-    public Long getPanierId() {
-        return (panier != null) ? panier.getId() : null;
-    }
-
 }
