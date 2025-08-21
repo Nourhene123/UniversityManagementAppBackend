@@ -30,4 +30,6 @@ public class Panier {
     public String toString() {
         return "Panier{id=" + id + ", nom='" + nom + "'}";
     }
+
+
 }

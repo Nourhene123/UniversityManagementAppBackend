@@ -3,6 +3,8 @@ import org.example.plateformuniversitairebackend.DTO.ParcourStatsDto;
 import org.example.plateformuniversitairebackend.DTO.RegisterDto;
 import org.example.plateformuniversitairebackend.DTO.UtilisateurDto;
 import org.example.plateformuniversitairebackend.Repository.ParcourRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.plateformuniversitairebackend.Entity.*;
 import org.example.plateformuniversitairebackend.Repository.AdministrateurRepository;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class UtilisateurService {
+    private static final Logger logger = LoggerFactory.getLogger(UtilisateurService.class);
     @Lazy
     @Autowired
     private AdministrateurRepository administrateurRepository;
@@ -35,45 +38,61 @@ public class UtilisateurService {
     private PasswordEncoder passwordEncoder;
 
     public Utilisateur createUtilisateur(RegisterDto registerDto) {
+        logger.info("Creating utilisateur: {}", registerDto);
         if (findByEmail(registerDto.getEmail()) != null) {
-            throw new IllegalArgumentException("Email already exists");
+            logger.warn("Email already exists: {}", registerDto.getEmail());
+            throw new IllegalArgumentException("Email already exists: " + registerDto.getEmail());
         }
 
-        Role role = Role.valueOf(registerDto.getRole());
+        String roleStr = registerDto.getRole().trim();
+        Role role;
+        try {
+            role = Role.valueOf(roleStr); // Case-sensitive match
+        } catch (IllegalArgumentException e) {
+            logger.error("Invalid role: {}", roleStr, e);
+            throw new IllegalArgumentException("Invalid role: " + roleStr);
+        }
+
         Utilisateur utilisateur;
         switch (role) {
-            case Etudiant:
-                Etudiant etudiant = new Etudiant();
-                etudiant.setNumeroInscription(registerDto.getNumeroInscription());
-                utilisateur = etudiant;
-                break;
             case Enseignant:
                 Enseignant enseignant = new Enseignant();
+                enseignant.setNom(registerDto.getNom());
+                enseignant.setPrenom(registerDto.getPrenom());
+                enseignant.setEmail(registerDto.getEmail());
+                enseignant.setPassword(passwordEncoder.encode(registerDto.getPassword()));
                 enseignant.setDepartement(registerDto.getDepartement());
-                utilisateur = enseignant;
+                enseignant.setRole(Role.Enseignant);
+                logger.info("Saving enseignant: {}", enseignant);
+                utilisateur = enseignantRepository.save(enseignant);
                 break;
             case Administrateur:
-                utilisateur = new Adminstrateur();
+                Adminstrateur admin = new Adminstrateur();
+                admin.setNom(registerDto.getNom());
+                admin.setPrenom(registerDto.getPrenom());
+                admin.setEmail(registerDto.getEmail());
+                admin.setPassword(passwordEncoder.encode(registerDto.getPassword()));
+                admin.setRole(Role.Administrateur);
+                logger.info("Saving admin: {}", admin);
+                utilisateur = administrateurRepository.save(admin);
+                break;
+            case Etudiant:
+                Etudiant etudiant = new Etudiant();
+                etudiant.setNom(registerDto.getNom());
+                etudiant.setPrenom(registerDto.getPrenom());
+                etudiant.setEmail(registerDto.getEmail());
+                etudiant.setPassword(passwordEncoder.encode(registerDto.getPassword()));
+                etudiant.setNumeroInscription(registerDto.getNumeroInscription());
+                etudiant.setRole(Role.Etudiant);
+                logger.info("Saving etudiant: {}", etudiant);
+                utilisateur = etudiantRepository.save(etudiant);
                 break;
             default:
+                logger.error("Unsupported role: {}", role);
                 throw new IllegalArgumentException("Unsupported role: " + role);
         }
-
-        utilisateur.setNom(registerDto.getNom());
-        utilisateur.setPrenom(registerDto.getPrenom());
-        utilisateur.setEmail(registerDto.getEmail());
-        utilisateur.setPassword(passwordEncoder.encode(registerDto.getPassword()));
-        utilisateur.setRole(role);
-
-        if (utilisateur instanceof Adminstrateur) {
-            return administrateurRepository.save((Adminstrateur) utilisateur);
-        } else if (utilisateur instanceof Enseignant) {
-            return enseignantRepository.save((Enseignant) utilisateur);
-        } else if (utilisateur instanceof Etudiant) {
-            return etudiantRepository.save((Etudiant) utilisateur);
-        }
-
-        throw new IllegalArgumentException("Unsupported role: " + role);
+        logger.info("Utilisateur created: id={}, role={}", utilisateur.getId(), utilisateur.getRole());
+        return utilisateur;
     }
     public Utilisateur findByEmail(String email) {
         System.out.println("Searching for user with email: " + email);
@@ -287,6 +306,7 @@ public class UtilisateurService {
         }
         return count;
     }
+
 
 }
 

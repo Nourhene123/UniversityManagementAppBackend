@@ -11,8 +11,10 @@ import java.util.List;
 
 public interface MatiereRepository extends JpaRepository<Matiere, Long> {
     List<Matiere> findByEnseignant(Enseignant enseignant);
+
     List<Matiere> findByEnseignantEmail(String email);
     @Query("SELECT p FROM Panier p JOIN p.matieres m WHERE m.enseignant.email = :email")
     List<Panier> findPaniersByEnseignantEmail(@Param("email") String email);
+
 
 }

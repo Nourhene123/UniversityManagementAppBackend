@@ -14,4 +14,5 @@ public class ClasseDto {
     @NotEmpty(message = "Section is required")
     private String section;
     private Long parcourId;
+    private List<Long> etudiantIds;
 }
