@@ -34,6 +34,8 @@ public class PanierController {
     }
 
     @GetMapping("/{id}")
+
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur','Etudiant')")
     public ResponseEntity<PanierDto> getPanierById(@PathVariable Long id) {
         PanierDto panier = panierService.getPanierById(id);
         return new ResponseEntity<>(panier, HttpStatus.OK);

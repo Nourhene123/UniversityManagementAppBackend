@@ -49,10 +49,12 @@ public class SecurityConfig {
                         ).permitAll()
 
                                 .requestMatchers(  "/enseignant/register").hasRole("Administrateur")
-
+                        .requestMatchers(HttpMethod.GET, "/api/matieres/{id}").hasAnyRole("Administrateur", "Enseignant", "Etudiant")
 
                                 .requestMatchers( "/api/matieres/**").hasAnyRole("Administrateur", "Enseignant")
-                        .requestMatchers("/api/parcours/matiere/**").hasAnyRole("Enseignant", "Administrateur") // Add this
+                        .requestMatchers("/api/parcours/matiere/**").hasAnyRole("Enseignant", "Administrateur")
+                        .requestMatchers(HttpMethod.GET, "/api/parcours").hasAnyRole("Administrateur", "Enseignant", "Etudiant")
+                        .requestMatchers(HttpMethod.GET, "/api/parcours/etudiant/**").hasAnyRole("Administrateur", "Enseignant", "Etudiant")
                         .requestMatchers("/api/parcours/**").hasAnyRole("Enseignant", "Administrateur")
                         .requestMatchers(  "/{parcourId}/assign-etudiants").hasRole("Administrateur")
                         .requestMatchers(HttpMethod.GET, "/api/parcours/count/by-parcour").hasRole("Enseignant")
@@ -60,13 +62,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/semestres/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/enseignants/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/notes/by-semestre-and-type").hasRole("Enseignant")
+                        .requestMatchers(HttpMethod.GET, "/api/paniers").hasAnyRole("Administrateur", "Enseignant", "Etudiant")
                         .requestMatchers("/api/paniers/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/classes/**").hasAnyRole("Administrateur", "Enseignant")
                         .requestMatchers("/api/etudiants/notes").hasRole("Enseignant")
                         .requestMatchers("/api/type-note-coefficients/**").hasRole("Enseignant")
                         .requestMatchers("/api/notes").hasAnyRole("Etudiant", "Enseignant")
                         .requestMatchers("/api/utilisateurs/all","/api/utilisateurs/count/by-role/**").hasAnyRole("Administrateur", "Enseignant")
-                        .requestMatchers(HttpMethod.PUT, "/api/utilisateurs/{id}/convert-to-admin").hasRole("Administrateur")
+                        .requestMatchers("/api/notes/student/**").hasAnyRole("Etudiant", "Enseignant", "Administrateur")                .requestMatchers(HttpMethod.PUT, "/api/utilisateurs/{id}/convert-to-admin").hasRole("Administrateur")
                         .requestMatchers(HttpMethod.GET, "/api/utilisateurs/me").authenticated()
                         .anyRequest().authenticated()
                 );

@@ -204,4 +204,36 @@ public class ParcourServiceImpl implements IParcourService {
 
         return result;
     }
+
+    @Override
+    @Transactional
+    public List<ParcourDto> getParcoursByEtudiantId(Long etudiantId) {
+        Etudiant etudiant = etudiantRepository.findById(etudiantId)
+                .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé: " + etudiantId));
+
+        List<Parcour> parcours = parcourRepository.findByEtudiantsContaining(etudiant);
+        return parcours.stream()
+                .map(parcourMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void removeEtudiantFromParcour(Long parcourId, Long etudiantId) {
+        Parcour parcour = parcourRepository.findById(parcourId)
+                .orElseThrow(() -> new EntityNotFoundException("Parcour non trouvé: " + parcourId));
+
+        Etudiant etudiant = etudiantRepository.findById(etudiantId)
+                .orElseThrow(() -> new EntityNotFoundException("Etudiant non trouvé: " + etudiantId));
+
+        if (!parcour.getEtudiants().contains(etudiant)) {
+            throw new RuntimeException("L'étudiant n'est pas assigné à ce parcours");
+        }
+
+        etudiant.setParcour(null);
+        parcour.getEtudiants().remove(etudiant);
+
+        etudiantRepository.save(etudiant);
+        parcourRepository.save(parcour);
+    }
 }

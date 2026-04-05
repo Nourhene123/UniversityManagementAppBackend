@@ -29,12 +29,13 @@ public class MatiereController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur','Etudiant')")
     public ResponseEntity<MatiereDto> getMatiereById(@PathVariable Long id) {
         return ResponseEntity.ok(matiereService.getMatiereById(id));
     }
     @GetMapping("/averages/{matiereId}")
 
-    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur','Etudiant')")
 
     public ResponseEntity<List<MatiereAverageDto>> getMatiereAverages(@PathVariable Long matiereId) {
         List<MatiereAverageDto> averages = matiereService.getMatiereAverages(matiereId);

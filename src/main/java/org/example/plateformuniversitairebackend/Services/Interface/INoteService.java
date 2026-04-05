@@ -14,5 +14,6 @@ public interface INoteService {
     void deleteNote(Long id);
     List<NoteDto> getNotesByType(TypeNote typeNote);
     NoteDto updateNote(Long id, NoteDto dto);
+    List<NoteDto> getNotesByStudentId(Long studentId);
 
 }

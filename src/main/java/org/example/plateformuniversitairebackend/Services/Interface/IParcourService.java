@@ -19,6 +19,8 @@ public interface IParcourService {
 
     List<ParcourWithStudentsDto> getStudentListByParcour();
 
+    List<ParcourDto> getParcoursByEtudiantId(Long etudiantId);
+    void removeEtudiantFromParcour(Long parcourId, Long etudiantId);
     /*List<Etudiant> assignManyEtudiantsToParcour(List<Long> etudiantIds, Long parcourId);*/
     List<ParcourDto> getParcoursByMatiereId(Long matiereId);
     List<EtudiantDto> getEtudiantsByParcourId(Long id);

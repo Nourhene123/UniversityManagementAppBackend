@@ -29,7 +29,17 @@ public class NoteServiceImpl implements INoteService {
     private final TypeNoteCoefficientRepository coefficientRepository;
 
         private final EtudiantRepository etudiantRepository;
+    @Override
+    public List<NoteDto> getNotesByStudentId(Long studentId) {
+        // Verify if the student exists
+        Etudiant etudiant = etudiantRepository.findById(studentId)
+                .orElseThrow(() -> new RuntimeException("Etudiant not found with id: " + studentId));
 
+        // Retrieve notes for the student
+        return noteRepository.findByEtudiantId(studentId).stream()
+                .map(noteMapper::toDTO)
+                .collect(Collectors.toList());
+    }
     @Override
     public List<NoteDto> getAllNotes() {
         return noteRepository.findAll().stream()

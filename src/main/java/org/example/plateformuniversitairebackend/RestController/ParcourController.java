@@ -32,7 +32,7 @@ public class ParcourController {
 
     @GetMapping("/{id}")
 
-    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur','Etudiant')")
     public ResponseEntity<ParcourDto> getParcourById(@PathVariable Long id) {
         return ResponseEntity.ok(parcourService.getParcourById(id));
     }
@@ -69,10 +69,22 @@ public class ParcourController {
     public ResponseEntity<List<ParcourWithStudentsDto>> getStudentListByParcour() {
         return ResponseEntity.ok(parcourService.getStudentListByParcour());
     }
+    @GetMapping("/etudiant/{etudiantId}")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur', 'Etudiant')")
+    public ResponseEntity<List<ParcourDto>> getParcoursByEtudiantId(@PathVariable Long etudiantId) {
+        List<ParcourDto> parcours = parcourService.getParcoursByEtudiantId(etudiantId);
+        return new ResponseEntity<>(parcours, HttpStatus.OK);
+    }
 
+    @DeleteMapping("/{parcourId}/etudiant/{etudiantId}")
+    @PreAuthorize("hasRole('Administrateur')")
+    public ResponseEntity<Void> removeEtudiantFromParcour(@PathVariable Long parcourId, @PathVariable Long etudiantId) {
+        parcourService.removeEtudiantFromParcour(parcourId, etudiantId);
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/{id}/etudiants")
-    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur')")
+    @PreAuthorize("hasAnyRole('Enseignant', 'Administrateur','Etudiant')")
 
     public ResponseEntity<List<EtudiantDto>> getEtudiantsByParcourId(@PathVariable Long id) {
         List<EtudiantDto> etudiants = parcourService.getEtudiantsByParcourId(id);

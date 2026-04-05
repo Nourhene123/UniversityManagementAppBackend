@@ -6,6 +6,7 @@ import org.example.plateformuniversitairebackend.Entity.TypeNote;
 import org.example.plateformuniversitairebackend.Services.Interface.INoteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -59,6 +60,17 @@ import java.util.List;
     @GetMapping("/by-type")
     public ResponseEntity<List<NoteDto>> getNotesByType(@RequestParam String typeNote) {
         return ResponseEntity.ok(noteService.getNotesByType(TypeNote.valueOf(typeNote)));
+    }
+    @GetMapping("/student/{studentId}")
+
+    @PreAuthorize("hasRole('Administrateur') or hasRole('Enseignant') or hasRole('Etudiant')")
+    public ResponseEntity<List<NoteDto>> getNotesByStudentId(@PathVariable Long studentId) {
+        try {
+            List<NoteDto> notes = noteService.getNotesByStudentId(studentId);
+            return new ResponseEntity<>(notes, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
     }
 
 }
