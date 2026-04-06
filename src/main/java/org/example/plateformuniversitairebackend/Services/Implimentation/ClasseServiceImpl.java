@@ -385,4 +385,4 @@ List<ClasseWithMatieresDto> classeDtos = classesSet.stream()
 logger.info("=== END getClassesByEnseignantId - Returning {} classes for enseignant ID: {} ===", 
     classeDtos.size(), enseignantId);
 return classeDtos;
-}
+}}
