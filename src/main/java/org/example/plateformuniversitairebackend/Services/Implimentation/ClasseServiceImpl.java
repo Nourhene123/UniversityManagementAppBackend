@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -260,87 +262,127 @@ public class ClasseServiceImpl implements IClasseService {
         etudiantRepository.saveAll(etudiants);
         logger.info("Successfully assigned {} students to class ID: {}", etudiants.size(), classeId);
     }
+
     @Override
-
     public List<ClasseWithMatieresDto> getClassesByEnseignantId(Long enseignantId) {
-        logger.debug("Fetching classes with matieres for enseignant ID: {}", enseignantId);
+        logger.info("=== START getClassesByEnseignantId for enseignant ID: {} ===", enseignantId);
 
-        // Step 1: Validate input
-        if (enseignantId == null || enseignantId <= 0) {
-            logger.error("Invalid enseignant ID: {}", enseignantId);
-            throw new IllegalArgumentException("Enseignant ID must be a positive non-null value");
-        }
+// Step 1: Validate input
+if (enseignantId == null || enseignantId <= 0) {
+    logger.error("Invalid enseignant ID: {}", enseignantId);
+    throw new IllegalArgumentException("Enseignant ID must be a positive non-null value");
+}
 
-        // Step 2: Fetch the Enseignant entity
-        Enseignant enseignant = enseignantRepository.findById(enseignantId)
-                .orElseThrow(() -> {
-                    logger.error("Enseignant not found with ID: {}", enseignantId, new RuntimeException("Enseignant not found"));
-                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Enseignant not found with ID: " + enseignantId);
-                });
+// Step 2: Fetch the Enseignant entity
+Enseignant enseignant = enseignantRepository.findById(enseignantId)
+        .orElseThrow(() -> {
+            logger.error("Enseignant not found with ID: {}", enseignantId);
+            return new ResponseStatusException(HttpStatus.NOT_FOUND, "Enseignant not found with ID: " + enseignantId);
+        });
+logger.info("Found enseignant: {} {}", enseignant.getNom(), enseignant.getPrenom());
 
-        // Step 3: Fetch all Matiere entities assigned to the enseignant
-        List<Matiere> matieres = matiereRepository.findByEnseignant(enseignant);
-        if (matieres.isEmpty()) {
-            logger.info("No matieres found for enseignant ID: {}", enseignantId);
-            return Collections.emptyList();
-        }
+// Step 3: Fetch all Matiere entities assigned to the enseignant
+List<Matiere> matieres = matiereRepository.findByEnseignant(enseignant);
+logger.info("Found {} matieres for enseignant ID: {}", matieres.size(), enseignantId);
+if (matieres.isEmpty()) {
+    logger.warn("No matieres found for enseignant ID: {} - returning empty list", enseignantId);
+    return Collections.emptyList();
+}
+        
+// Log each matiere
+for (Matiere m : matieres) {
+    logger.info("  Matiere: ID={}, Nom={}, EnseignantID={}", m.getId(), m.getNom(), 
+        m.getEnseignant() != null ? m.getEnseignant().getId() : "null");
+}
 
-        // Step 4: Fetch Paniers associated with the enseignant's matieres
-        List<Panier> paniers = matieres.stream()
-                .flatMap(matiere -> parcourRepository.findByPaniersMatieres(matiere).stream()
-                        .flatMap(parcour -> parcour.getPaniers().stream()))
-                .distinct()
-                .collect(Collectors.toList());
-        if (paniers.isEmpty()) {
-            logger.info("No paniers found for enseignant's matieres with ID: {}", enseignantId);
-            return Collections.emptyList();
-        }
-
-        // Step 5: Fetch Classes associated with the paniers' Parcours
-        List<Classe> classes = classeRepository.findByParcourPaniersIn(paniers).stream()
-                .distinct()
-                .collect(Collectors.toList());
-        if (classes.isEmpty()) {
-            logger.info("No classes found for parcours associated with enseignant ID: {}", enseignantId);
-            return Collections.emptyList();
-        }
-
-        // Step 6: Map Classe entities to ClasseWithMatieresDto
-        List<ClasseWithMatieresDto> classeDtos = classes.stream()
-                .map(classe -> {
-                    ClasseWithMatieresDto dto = new ClasseWithMatieresDto();
-                    // Use ClasseMapper for basic fields
-                    ClasseDto classeDto = classeMapper.toDto(classe);
-                    dto.setId(classeDto.getId());
-                    dto.setNom(classeDto.getNom());
-                    dto.setSection(classeDto.getSection());
-                    dto.setParcourId(classeDto.getParcourId());
-
-                    // Fetch students for this class
-                    List<Etudiant> etudiants = etudiantRepository.findByClasseId(classe.getId());
-                    dto.setEtudiantIds(etudiants.stream()
-                            .map(Etudiant::getId)
-                            .collect(Collectors.toList()));
-
-                    // Fetch matieres for this class's parcour taught by the enseignant
-                    List<Matiere> classMatieres = paniers.stream()
-                            .filter(panier -> classe.getParcour() != null &&
-                                    classe.getParcour().getPaniers().contains(panier))
-                            .flatMap(panier -> panier.getMatieres().stream())
-                            .filter(matiere -> matiere.getEnseignant() != null &&
-                                    matiere.getEnseignant().getId().equals(enseignantId))
-                            .distinct()
-                            .collect(Collectors.toList());
-
-                    dto.setMatieres(classMatieres.stream()
-                            .map(matiereMapper::toDTO)
-                            .collect(Collectors.toList()));
-
-                    return dto;
-                })
-                .collect(Collectors.toList());
-
-        logger.info("Fetched {} classes with matieres for enseignant ID: {}", classeDtos.size(), enseignantId);
-        return classeDtos;
+// Step 4: Find all Parcours that contain these matieres through their paniers
+Set<Parcour> parcoursSet = new HashSet<>();
+for (Matiere matiere : matieres) {
+    List<Parcour> parcoursForMatiere = parcourRepository.findByPaniersMatieres(matiere);
+    logger.info("For matiere ID={}, found {} parcours", matiere.getId(), parcoursForMatiere.size());
+    for (Parcour p : parcoursForMatiere) {
+        logger.info("  Parcour: ID={}, Nom={}", p.getId(), p.getNom());
     }
+    parcoursSet.addAll(parcoursForMatiere);
+}
+        
+logger.info("Total unique parcours found: {}", parcoursSet.size());
+if (parcoursSet.isEmpty()) {
+    logger.warn("No parcours found for enseignant's matieres with ID: {} - returning empty list", enseignantId);
+    return Collections.emptyList();
+}
+
+// DEBUG: Log all classes in database to see what's available
+List<Classe> allClasses = classeRepository.findAll();
+logger.info("DEBUG: Total classes in database: {}", allClasses.size());
+for (Classe c : allClasses) {
+    logger.info("  Class ID={}, Nom={}, Section={}, ParcourID={}", 
+        c.getId(), c.getNom(), c.getSection(), 
+        c.getParcour() != null ? c.getParcour().getId() : "NULL");
+}
+
+// Step 5: Find all Classes associated with these Parcours
+Set<Classe> classesSet = new HashSet<>();
+for (Parcour parcour : parcoursSet) {
+    logger.info("Searching classes for parcour ID={}, Nom={}", parcour.getId(), parcour.getNom());
+    List<Classe> classesForParcour = classeRepository.findByParcourId(parcour.getId());
+    logger.info("  Found {} classes for parcour ID={}", classesForParcour.size(), parcour.getId());
+    for (Classe c : classesForParcour) {
+        logger.info("    Class: ID={}, Nom={}, Section={}, ParcourID={}", 
+            c.getId(), c.getNom(), c.getSection(), 
+            c.getParcour() != null ? c.getParcour().getId() : "null");
+    }
+    classesSet.addAll(classesForParcour);
+}
+        
+logger.info("Total unique classes found: {}", classesSet.size());
+if (classesSet.isEmpty()) {
+    logger.warn("No classes found for parcours associated with enseignant ID: {} - returning empty list", enseignantId);
+    return Collections.emptyList();
+}
+
+// Step 6: Map to DTOs
+logger.info("Mapping {} classes to DTOs", classesSet.size());
+List<ClasseWithMatieresDto> classeDtos = classesSet.stream()
+        .map(classe -> {
+            ClasseWithMatieresDto dto = new ClasseWithMatieresDto();
+            ClasseDto classeDto = classeMapper.toDto(classe);
+            dto.setId(classeDto.getId());
+            dto.setNom(classeDto.getNom());
+            dto.setSection(classeDto.getSection());
+            dto.setParcourId(classeDto.getParcourId());
+
+            // Fetch students for this class
+            List<Etudiant> etudiants = etudiantRepository.findByClasseId(classe.getId());
+            dto.setEtudiantIds(etudiants.stream()
+                    .map(Etudiant::getId)
+                    .collect(Collectors.toList()));
+
+            // Fetch matieres for this class's parcour taught by the enseignant
+            List<Matiere> classMatieres = new ArrayList<>();
+            if (classe.getParcour() != null && classe.getParcour().getPaniers() != null) {
+                for (Panier panier : classe.getParcour().getPaniers()) {
+                    if (panier.getMatieres() != null) {
+                        for (Matiere matiere : panier.getMatieres()) {
+                            if (matiere.getEnseignant() != null && 
+                                matiere.getEnseignant().getId().equals(enseignantId)) {
+                                classMatieres.add(matiere);
+                            }
+                        }
+                    }
+                }
+            }
+
+            dto.setMatieres(classMatieres.stream()
+                    .distinct()
+                    .map(matiereMapper::toDTO)
+                    .collect(Collectors.toList()));
+
+            return dto;
+        })
+        .collect(Collectors.toList());
+
+logger.info("=== END getClassesByEnseignantId - Returning {} classes for enseignant ID: {} ===", 
+    classeDtos.size(), enseignantId);
+return classeDtos;
 }
